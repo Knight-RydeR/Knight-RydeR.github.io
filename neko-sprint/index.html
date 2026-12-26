@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neko Sprint — Endless Cat Runner by Lord of Zipties</title>
+  <meta name="description" content="Dash down Japanese sakura streets, dodge traffic, dress up your cat, and unlock 16 medals in Neko Sprint!" />
+  <meta property="og:title" content="Neko Sprint — Endless Cat Runner" />
+  <meta property="og:description" content="Dash down dynamic day-to-twilight Japanese sakura streets, dodge traffic &amp; dogs, and unlock cute outfits &amp; 16 medals!" />
+  <meta property="og:image" content="https://knight-ryder.github.io/neko-sprint/FeatureGraphic_1024x500.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ff5a73' stroke='%234a1c3a' stroke-width='5'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%23ffd454' stroke='%234a1c3a' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --plum: #4a1c3a;
+      --plum-deep: #301026;
+      --coral: #ff5a73;
+      --coral-hover: #ff4764;
+      --sakura: #ffd3e2;
+      --gold: #ffd454;
+
+      /* Dynamic Street-Time tokens (default: Sakura Morning) */
+      --bg-grad: linear-gradient(160deg, #ffe3ee 0%, #fff7fa 46%, #dff3ff 100%);
+      --card-bg: #fff8fb;
+      --feature-bg: #ffffff;
+      --ink: #4a1c3a;
+      --muted: #6e4860;
+      --pill-bg: rgba(255, 255, 255, 0.82);
+      --petal-color: rgba(255, 134, 173, 0.55);
+      --shadow-tint: rgba(74, 28, 58, 0.14);
+    }
+
+    body[data-time="sunset"] {
+      --bg-grad: linear-gradient(160deg, #ffccb0 0%, #ffe6d2 45%, #f9c4d2 100%);
+      --card-bg: #fff8f2;
+      --feature-bg: #fffdfb;
+      --ink: #4a1c3a;
+      --muted: #764854;
+      --pill-bg: rgba(255, 248, 242, 0.86);
+      --petal-color: rgba(255, 120, 102, 0.5);
+      --shadow-tint: rgba(92, 34, 48, 0.16);
+    }
+
+    body[data-time="twilight"] {
+      --bg-grad: linear-gradient(160deg, #211235 0%, #371c57 48%, #1a2954 100%);
+      --card-bg: #2a1842;
+      --feature-bg: #352052;
+      --ink: #fff2f8;
+      --muted: #d5b9dc;
+      --pill-bg: rgba(42, 24, 66, 0.85);
+      --petal-color: rgba(255, 165, 200, 0.42);
+      --shadow-tint: rgba(10, 4, 22, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg-grad);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 18px 56px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* Subtle drifting sakura petals */
+    .petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      width: 14px;
+      height: 10px;
+      border-radius: 80% 0 80% 0;
+      background: var(--petal-color);
+      animation: drift 11s ease-in-out infinite;
+    }
+
+    .petal:nth-child(1) { top: 8%; left: 10%; animation-duration: 10s; }
+    .petal:nth-child(2) { top: 22%; right: 12%; width: 12px; height: 9px; animation-duration: 13s; animation-delay: -3s; }
+    .petal:nth-child(3) { top: 55%; left: 6%; width: 16px; height: 11px; animation-duration: 14s; animation-delay: -6s; }
+    .petal:nth-child(4) { top: 72%; right: 8%; width: 11px; height: 8px; animation-duration: 11s; animation-delay: -2s; }
+    .petal:nth-child(5) { top: 38%; right: 20%; width: 10px; height: 7px; animation-duration: 15s; animation-delay: -8s; }
+
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(22px, 18px) rotate(35deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .petal { animation: none; }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 800px;
+    }
+
+    /* Top utility bar: back to hub + street time switcher */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--ink);
+      border: 2.5px solid var(--plum);
+      text-decoration: none;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      box-shadow: 0 3px 0 var(--plum-deep);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .back-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--plum-deep);
+    }
+
+    .time-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 2.5px solid var(--plum);
+      box-shadow: 0 3px 0 var(--plum-deep);
+      backdrop-filter: blur(6px);
+    }
+
+    .time-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 6px 0 8px;
+    }
+
+    .time-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .time-btn[aria-pressed="true"] {
+      background: var(--plum);
+      color: #fff7fa;
+    }
+
+    body[data-time="twilight"] .time-btn[aria-pressed="true"] {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 4px solid var(--plum);
+      border-radius: 32px;
+      box-shadow: 0 12px 0 var(--plum-deep), 0 24px 48px var(--shadow-tint);
+      padding: 42px 36px;
+      text-align: center;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--plum);
+      color: #fff7fa;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    body[data-time="twilight"] .badge {
+      background: #4f2573;
+      border: 2px solid rgba(255, 211, 226, 0.25);
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 4.3rem);
+      line-height: 1.04;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+      color: var(--coral);
+      -webkit-text-stroke: 6px var(--plum);
+      paint-order: stroke fill;
+      text-shadow: 0 5px 0 var(--plum-deep);
+    }
+
+    h1 span {
+      color: var(--gold);
+    }
+
+    .lead {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 550px;
+      margin: 0 auto 26px;
+      line-height: 1.6;
+      font-weight: 700;
+    }
+
+    .hero-banner {
+      display: block;
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      margin: 0 auto 28px;
+      border-radius: 22px;
+      border: 4px solid var(--plum);
+      box-shadow: 0 8px 0 rgba(48, 16, 38, 0.32);
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--coral);
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      padding: 16px 34px;
+      border-radius: 999px;
+      border: 3px solid var(--plum);
+      box-shadow: 0 6px 0 var(--plum-deep);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .cta:hover {
+      background: var(--coral-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--plum-deep);
+    }
+
+    .cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--plum-deep);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 16px;
+      margin-top: 36px;
+      text-align: left;
+    }
+
+    .feature {
+      background: var(--feature-bg);
+      border: 3px solid var(--plum);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 5px 0 rgba(48, 16, 38, 0.18);
+      transition: background 0.3s ease;
+    }
+
+    .feature-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .feature-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 2px solid var(--plum);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-sakura { background: #ffe3ee; color: #ff5a73; }
+    .icon-wardrobe { background: #dff3ff; color: #4a1c3a; }
+    .icon-medals { background: #fff2cc; color: #d48200; }
+
+    .feature h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    .feature p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.48;
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 32px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.8;
+      font-weight: 700;
+    }
+
+    footer a {
+      color: var(--ink);
+      font-weight: 800;
+      text-decoration: none;
+      border-bottom: 2px solid var(--sakura);
+    }
+
+    footer a:hover {
+      border-bottom-color: var(--coral);
+    }
+
+    .footer-links {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 16px 12px 44px; }
+      .card { padding: 28px 18px; border-radius: 26px; }
+      .time-label { display: none; }
+      .lead { font-size: 1rem; }
+      .cta { width: 100%; justify-content: center; font-size: 1.1rem; padding: 14px 24px; }
+    }
+  </style>
+</head>
+<body data-time="morning">
+  <div class="petals" aria-hidden="true">
+    <span class="petal"></span>
+    <span class="petal"></span>
+    <span class="petal"></span>
+    <span class="petal"></span>
+    <span class="petal"></span>
+  </div>
+
+  <div class="shell">
+    <nav class="topbar" aria-label="Page navigation and street time">
+      <a class="back-link" href="../">
+        ← Lord of Zipties
+      </a>
+
+      <div class="time-toggle" role="group" aria-label="Street time of day">
+        <span class="time-label">Street Time:</span>
+        <button class="time-btn" type="button" data-set-time="morning" aria-pressed="true">Sakura</button>
+        <button class="time-btn" type="button" data-set-time="sunset" aria-pressed="false">Sunset</button>
+        <button class="time-btn" type="button" data-set-time="twilight" aria-pressed="false">Twilight</button>
+      </div>
+    </nav>
+
+    <main class="card">
+      <div class="badge">Dash • Dodge • Dress Up</div>
+      <h1>NEKO <span>SPRINT</span></h1>
+      <p class="lead">
+        Sprint down vibrant Japanese sakura streets, leap over roadblocks, dodge traffic and chasing dogs, collect coins, and unlock cute outfits &amp; medals!
+      </p>
+
+      <img class="hero-banner" src="FeatureGraphic_1024x500.png" alt="Neko Sprint Gameplay Feature Banner" />
+
+      <a class="cta" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Get it on Google Play
+      </a>
+
+      <section class="grid" aria-label="Game features">
+        <div class="feature">
+          <div class="feature-head">
+            <span class="feature-icon icon-sakura" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 0 1 3.5 6A4 4 0 0 1 19 15.5 4 4 0 0 1 12 21a4 4 0 0 1-7-5.5A4 4 0 0 1 8.5 8 4 4 0 0 1 12 2Z"/></svg>
+            </span>
+            <h3>Sakura Streets</h3>
+          </div>
+          <p>Run through dynamic day-to-twilight Japanese city streets filled with drifting cherry blossoms.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-head">
+            <span class="feature-icon icon-wardrobe" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M6 17l2-9h8l2 9"/></svg>
+            </span>
+            <h3>Cute Wardrobe</h3>
+          </div>
+          <p>Spend your coins on hats, glasses, ties, and fun extras to customize your pink cat.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-head">
+            <span class="feature-icon icon-medals" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="14" r="6"/><path d="M9 2h6l-1 6h-4z"/></svg>
+            </span>
+            <h3>16 Medals</h3>
+          </div>
+          <p>Complete challenges &amp; secret feats to earn coin rewards and climb Google Play leaderboards.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div><strong>Lord of Zipties</strong> • Indie Mobile Games</div>
+      <div class="footer-links">
+        <a href="../">All Games</a>
+        <a href="/app-ads.txt">app-ads.txt</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('[data-set-time]');
+      function setTime(mode) {
+        document.body.setAttribute('data-time', mode);
+        buttons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-time') === mode));
+        });
+      }
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => setTime(btn.getAttribute('data-set-time')));
+      });
+    })();
+  </script>
+</body>
+</html>

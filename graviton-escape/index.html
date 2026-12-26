@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graviton Escape — Client Project · Lord of Zipties</title>
+  <meta name="description" content="Take your ship to safety by escaping black holes, comets, alien crafts, and Flicky the rainbow space squid in Graviton Escape!" />
+  <meta property="og:title" content="Graviton Escape — Space Arcade Survival" />
+  <meta property="og:description" content="Gyroscope-based space arcade survival game with endless modes, solar system progression, and Riley the Astronaut customization." />
+  <meta property="og:image" content="https://play-lh.googleusercontent.com/GFL1iHngOicqefskwkXkZ_9Au7slIDXmOW68tiE2qHy5MxtqoD3C-Br91-Q9OACH8_ykKJ4tR0-l-IgW93GvQQ=s512-rw" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071024' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23020612' stroke='%2322d3ee' stroke-width='3'/%3E%3Cpath d='M26 38 L38 22 L42 26 L30 42 Z' fill='%23f43f5e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Exo+2:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --space-deep: #050914;
+      --space-mid: #0b1429;
+      --panel: rgba(11, 22, 46, 0.84);
+      --panel-inner: rgba(7, 15, 34, 0.78);
+      --cyan: #38bdf8;
+      --cyan-bright: #67e8f9;
+      --cyan-border: rgba(56, 189, 248, 0.42);
+      --rocket: #f43f5e;
+      --gold: #fbbf24;
+      --text: #eef6ff;
+      --muted: #9cb4d4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Exo 2', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background-color: var(--space-deep);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
+        radial-gradient(circle at 84% 16%, rgba(168, 85, 247, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(244, 63, 94, 0.1), transparent 42%),
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 78% 34%, rgba(103, 232, 249, 0.75) 50%, transparent 100%),
+        radial-gradient(1px 1px at 42% 14%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 88% 68%, rgba(251, 191, 36, 0.6) 50%, transparent 100%),
+        radial-gradient(1px 1px at 26% 74%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 18px 56px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    /* Top HUD Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1.5px solid var(--cyan-border);
+      color: var(--cyan-bright);
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .back-link:hover {
+      border-color: var(--cyan-bright);
+      background: rgba(16, 33, 66, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .client-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1.5px solid var(--cyan-border);
+      color: var(--cyan-bright);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Main Cosmic HUD Panel */
+    .hud-panel {
+      background: var(--panel);
+      border: 2px solid var(--cyan-border);
+      border-radius: 26px;
+      padding: 36px 34px;
+      box-shadow:
+        0 0 0 1px rgba(103, 232, 249, 0.1) inset,
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(56, 189, 248, 0.12);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .app-icon-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+      background: #0a1733;
+    }
+
+    .app-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-copy {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .publisher-line {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(56, 189, 248, 0.28));
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      font-size: 1.04rem;
+      color: var(--muted);
+      max-width: 580px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: 1.5px solid #7dd3fc;
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0 24px rgba(14, 165, 233, 0.38);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-play:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-site {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1.5px solid var(--cyan-border);
+      color: var(--cyan-bright);
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-site:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan-bright);
+    }
+
+    /* Interactive Difficulty Readout */
+    .mode-bar {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: var(--panel-inner);
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .mode-heading {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .mode-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .diff-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .diff-btn {
+      border: 1.5px solid rgba(56, 189, 248, 0.28);
+      background: rgba(11, 22, 46, 0.7);
+      color: var(--muted);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diff-btn:hover {
+      color: #fff;
+      border-color: var(--cyan);
+    }
+
+    .diff-btn[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan-bright);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    /* Screenshots Gallery */
+    .gallery-head {
+      margin-top: 30px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-kicker {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .gallery-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .shot-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(56, 189, 248, 0.34);
+      background: #071024;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .shot-frame:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan-bright);
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .feature-card {
+      background: var(--panel-inner);
+      border: 1.5px solid rgba(56, 189, 248, 0.26);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan-bright);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    footer a {
+      color: var(--cyan-bright);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    footer a:hover {
+      border-bottom-color: var(--cyan-bright);
+    }
+
+    .footer-links {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 700px) {
+      .gallery-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 16px 12px 44px; }
+      .hud-panel { padding: 24px 18px; border-radius: 22px; }
+      .app-icon-wrap { width: 76px; height: 76px; }
+      .btn-play, .btn-site { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Page navigation">
+      <a class="back-link" href="../">
+        ← LORD OF ZIPTIES
+      </a>
+      <span class="client-tag">Client Project · Mobile</span>
+    </nav>
+
+    <main class="hud-panel">
+      <section class="hero">
+        <div class="app-icon-wrap">
+          <img
+            src="https://play-lh.googleusercontent.com/GFL1iHngOicqefskwkXkZ_9Au7slIDXmOW68tiE2qHy5MxtqoD3C-Br91-Q9OACH8_ykKJ4tR0-l-IgW93GvQQ=s256-rw"
+            alt="Graviton Escape App Icon"
+          />
+        </div>
+
+        <div class="hero-copy">
+          <div class="publisher-line">Published by Space Escape · iOS &amp; Android</div>
+          <h1>GRAVITON ESCAPE</h1>
+          <p class="lead">
+            Trapped out in distant space, tilt your ship through black holes, comets, alien crafts, and Flicky the rainbow space squid on your journey home.
+          </p>
+
+          <div class="cta-row">
+            <a
+              class="btn-play"
+              href="https://play.google.com/store/apps/details?id=com.Expedite.GravitonEscape"
+              target="_blank"
+              rel="noopener"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              Google Play
+            </a>
+            <a
+              class="btn-play"
+              href="https://apps.apple.com/app/graviton-escape/id6505033447"
+              target="_blank"
+              rel="noopener"
+              style="background: linear-gradient(135deg, #1e293b, #0f172a); border-color: rgba(148, 163, 184, 0.6); box-shadow: 0 0 20px rgba(148, 163, 184, 0.2);"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-.99 2.96 1.07.08 2.15-.54 2.81-1.34z"/></svg>
+              App Store
+            </a>
+            <a
+              class="btn-site"
+              href="https://www.gravitonescape.com/"
+              target="_blank"
+              rel="noopener"
+            >
+              Official Site ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Survival Difficulty Selector -->
+      <section class="mode-bar" aria-label="Survival difficulty preview">
+        <div>
+          <div class="mode-heading">Survival Mode Difficulty</div>
+          <p id="diff-readout" class="mode-desc">
+            <strong>Beginner:</strong> Cruise through your first asteroid fields and learn gyroscope steering at a forgiving pace.
+          </p>
+        </div>
+        <div class="diff-pills" role="group" aria-label="Difficulty tiers">
+          <button class="diff-btn" type="button" data-diff="beginner" aria-pressed="true">Beginner</button>
+          <button class="diff-btn" type="button" data-diff="intermediate" aria-pressed="false">Intermediate</button>
+          <button class="diff-btn" type="button" data-diff="advanced" aria-pressed="false">Advanced</button>
+          <button class="diff-btn" type="button" data-diff="expert" aria-pressed="false">Expert</button>
+        </div>
+      </section>
+
+      <!-- Screenshots -->
+      <div class="gallery-head">
+        <span class="section-kicker">In-Game Previews</span>
+      </div>
+      <section class="gallery-strip" aria-label="Graviton Escape screenshots">
+        <div class="shot-frame">
+          <img
+            src="https://play-lh.googleusercontent.com/CpRWLIbyDD-1bu0Cb-7qnTASttrFdU6ZHOvp2ViWohv-BiZjfl1SrcXmZ-T9vgjEHCqIxl5szGp1DNcxla16RA=w526-h296-rw"
+            alt="Graviton Escape space nebula gameplay"
+            loading="lazy"
+          />
+        </div>
+        <div class="shot-frame">
+          <img
+            src="https://play-lh.googleusercontent.com/Il0cJKEAYipz8W0gL5Eix9ZEomqhcyZotpAgF7oR8l0EVIPTMpRBMIrArsvEp3LCLWJqpz8maFZFa1XdqNmjUQ=w526-h296-rw"
+            alt="Graviton Escape Space Treasures collection menu"
+            loading="lazy"
+          />
+        </div>
+        <div class="shot-frame">
+          <img
+            src="https://play-lh.googleusercontent.com/fM6wP52A4qeLaDCLF5Uev5JVNp_w_hSif3sEQoQyjpuXD-37wlWM3AkE6Nj4H8380bPNynNqt6GGyxGMibpsoQ=w526-h296-rw"
+            alt="Graviton Escape Clothing Store with outfits"
+            loading="lazy"
+          />
+        </div>
+        <div class="shot-frame">
+          <img
+            src="https://play-lh.googleusercontent.com/eCJmkSFblGebrRyDnZ5lee07hqXUxekZO9gFLeVUjTiAdrnF9Y-UVRoc65WBGklWgEeTGRUV0edDbD4vIjx4SsU=w526-h296-rw"
+            alt="Graviton Escape water world level gameplay"
+            loading="lazy"
+          />
+        </div>
+      </section>
+
+      <!-- Key Features -->
+      <section class="features-grid" aria-label="Game features">
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </div>
+          <h3>Gyroscope Controls</h3>
+          <p>Tilt your device to weave through black holes, comets, alien UFOs, and Flicky the rainbow space squid.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </div>
+          <h3>Survival &amp; Solar Systems</h3>
+          <p>Take on endless survival across four difficulty tiers or progress through themed worlds on your way home.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+            </svg>
+          </div>
+          <h3>Riley's Space Treasures</h3>
+          <p>Spend earned coins on quirky outfits for Riley the Astronaut, custom ship skins, obstacle skins, and medals.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>Client Project showcased on <strong>Lord of Zipties</strong> · Published by Space Escape</div>
+      <div class="footer-links">
+        <a href="../">All Games</a>
+        <a href="https://play.google.com/store/apps/details?id=com.Expedite.GravitonEscape" target="_blank" rel="noopener">Google Play</a>
+        <a href="https://apps.apple.com/app/graviton-escape/id6505033447" target="_blank" rel="noopener">App Store</a>
+        <a href="/app-ads.txt">app-ads.txt</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const descriptions = {
+        beginner: '<strong>Beginner:</strong> Cruise through your first asteroid fields and learn gyroscope steering at a forgiving pace.',
+        intermediate: '<strong>Intermediate:</strong> Faster comets, tighter gaps, and higher coin rewards as deep space heats up.',
+        advanced: '<strong>Advanced:</strong> Relentless alien crafts and black holes testing sharp reflexes and well-timed shields.',
+        expert: '<strong>Expert:</strong> Maximum hazard density and top-tier rewards for pilots chasing the top of the leaderboard.'
+      };
+
+      const buttons = document.querySelectorAll('[data-diff]');
+      const readout = document.getElementById('diff-readout');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-diff');
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (readout && descriptions[key]) {
+            readout.innerHTML = descriptions[key];
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

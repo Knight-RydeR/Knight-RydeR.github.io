@@ -3,205 +3,868 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neko Sprint — Endless Cat Runner by Lord of Zipties</title>
-  <meta name="description" content="Dash down Japanese sakura streets, dodge traffic, dress up your cat, and unlock 16 medals in Neko Sprint!" />
+  <title>Lord of Zipties — Mobile &amp; Desktop Games</title>
+  <meta name="description" content="Personal and client game projects by Lord of Zipties across mobile and desktop. Explore Neko Sprint and upcoming titles." />
+  <meta property="og:title" content="Lord of Zipties — Mobile & Desktop Games" />
+  <meta property="og:description" content="Personal and client game projects across mobile and desktop — starting with Neko Sprint." />
+  <meta property="og:image" content="https://knight-ryder.github.io/neko-sprint/FeatureGraphic_1024x500.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff5a73'/%3E%3Cstop offset='100%25' stop-color='%23ffd454'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='28' fill='%23241022'%3ELZ%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --plum: #4a1c3a;
-      --plum-deep: #301026;
+      --bg: #0e1017;
+      --surface: #161923;
+      --surface-soft: rgba(22, 25, 35, 0.55);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f4f6fb;
+      --muted: #98a2b8;
       --coral: #ff5a73;
-      --coral-dark: #d93f58;
-      --sakura: #ffd3e2;
-      --cream: #fff7fa;
       --gold: #ffd454;
-      --muted: #6e4860;
+      --emerald: #34d399;
+      --client-accent: #38bdf8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      color: var(--plum);
-      background: linear-gradient(160deg, #ffe5ef 0%, #fff7fa 45%, #e3f4ff 100%);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 90, 115, 0.11), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.08), transparent 34%);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 40px 20px 60px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .card {
+    .container {
       width: 100%;
-      max-width: 780px;
-      background: var(--cream);
-      border: 4px solid var(--plum);
-      border-radius: 32px;
-      box-shadow: 0 12px 0 var(--plum-deep), 0 24px 48px rgba(74, 28, 58, 0.14);
-      padding: 44px 36px;
-      text-align: center;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
     }
 
-    .badge {
-      display: inline-block;
-      background: var(--plum);
-      color: var(--cream);
-      font-family: 'Fredoka', sans-serif;
+    header {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--coral), var(--gold));
+      color: #261020;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.02em;
+      box-shadow: 0 6px 20px rgba(255, 90, 115, 0.25);
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
       font-size: 0.9rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 8px 20px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    main {
+      flex: 1;
+      padding: 52px 0 76px;
+    }
+
+    .hero {
+      max-width: 660px;
+      margin-bottom: 36px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
       margin-bottom: 18px;
     }
 
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+    }
+
     h1 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(2.8rem, 7vw, 4.2rem);
-      line-height: 1.02;
-      letter-spacing: 0.02em;
-      margin-bottom: 14px;
-      color: var(--coral);
-      -webkit-text-stroke: 2px var(--plum);
-      text-shadow: 0 5px 0 var(--plum);
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
     }
 
-    h1 span {
-      color: var(--gold);
-    }
+    h1 span { color: var(--muted); }
 
-    .lead {
-      font-size: 1.15rem;
+    .hero p {
+      font-size: 1.04rem;
       color: var(--muted);
-      max-width: 540px;
-      margin: 0 auto 26px;
-      line-height: 1.6;
+      max-width: 560px;
     }
 
-    .hero-banner {
-      display: block;
-      width: 100%;
-      max-width: 680px;
-      height: auto;
-      margin: 0 auto 28px;
-      border-radius: 22px;
-      border: 4px solid var(--plum);
-      box-shadow: 0 8px 0 rgba(74, 28, 58, 0.22);
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      margin-bottom: 42px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
 
-    .cta {
+    .filter-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    .filter-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-strong);
+      color: #fff;
+    }
+
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-personal {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .dot-client {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--client-accent);
+    }
+
+    /* Platform Sections */
+    .platform-section {
+      margin-bottom: 54px;
+    }
+
+    .platform-section:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title-wrap {
       display: inline-flex;
       align-items: center;
       gap: 10px;
+    }
+
+    .section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: #cbd5e1;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .section-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .game-card.hidden-by-filter {
+      display: none;
+    }
+
+    .game-card.playable:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 90, 115, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-thumb {
+      position: relative;
+      aspect-ratio: 1024 / 500;
+      overflow: hidden;
+      background: #231528;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .game-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .game-card.playable:hover .game-thumb img {
+      transform: scale(1.03);
+    }
+
+    .thumb-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .card-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(14, 16, 23, 0.84);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+    }
+
+    .project-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+    }
+
+    .type-personal {
+      background: rgba(255, 212, 84, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(255, 212, 84, 0.4);
+    }
+
+    .type-client {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--client-accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .game-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .game-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .game-desc {
+      font-size: 0.93rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
       background: var(--coral);
       color: #fff;
       text-decoration: none;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.2rem;
-      padding: 16px 34px;
-      border-radius: 999px;
-      border: 3px solid var(--plum);
-      box-shadow: 0 6px 0 var(--plum);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
 
-    .cta:hover {
+    .btn-primary:hover {
       background: #ff4764;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 0 var(--plum);
+      transform: translateY(-1px);
     }
 
-    .cta:active {
-      transform: translateY(3px);
-      box-shadow: 0 3px 0 var(--plum);
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-top: 38px;
-      text-align: left;
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-strong);
     }
 
-    .feature {
-      background: #fff;
-      border: 3px solid var(--plum);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 5px 0 rgba(74, 28, 58, 0.14);
+    /* Coming soon / placeholder card */
+    .game-card.upcoming {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.15);
+      background: var(--surface-soft);
     }
 
-    .feature h3 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.1rem;
-      margin-bottom: 6px;
-      color: var(--plum);
-    }
-
-    .feature p {
-      font-size: 0.95rem;
+    .upcoming-banner {
+      aspect-ratio: 1024 / 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
       color: var(--muted);
-      line-height: 1.45;
+    }
+
+    .upcoming-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      display: grid;
+      place-items: center;
+      color: #cbd5e1;
+    }
+
+    .empty-filter-note {
+      display: none;
+      padding: 28px 20px;
+      border-radius: 18px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .empty-filter-note.visible {
+      display: block;
     }
 
     footer {
-      margin-top: 36px;
-      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      padding: 26px 0 36px;
+      font-size: 0.85rem;
       color: var(--muted);
-      text-align: center;
-      line-height: 1.7;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     footer a {
-      color: var(--plum);
-      font-weight: 800;
+      color: #cbd5e1;
       text-decoration: none;
-      border-bottom: 2px solid var(--sakura);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     footer a:hover {
+      color: #fff;
       border-bottom-color: var(--coral);
+    }
+
+    @media (max-width: 560px) {
+      .container { padding: 0 16px; }
+      main { padding: 36px 0 54px; }
+      .game-body { padding: 18px; }
+      .legend { display: none; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="badge">Dash • Dodge • Dress Up</div>
-    <h1>NEKO <span>SPRINT</span></h1>
-    <p class="lead">
-      Sprint down vibrant Japanese sakura streets, leap over roadblocks, dodge traffic and chasing dogs, collect coins, and unlock cute outfits &amp; medals!
-    </p>
+  <header>
+    <div class="container nav-row">
+      <a class="brand" href="/">
+        <div class="brand-mark">LZ</div>
+        <div>
+          <div class="brand-name">Lord of Zipties</div>
+          <div class="brand-sub">Personal &amp; Client Games</div>
+        </div>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#mobile-games">Mobile</a>
+        <a href="#desktop-games">Desktop</a>
+        <a href="/app-ads.txt">app-ads.txt</a>
+      </nav>
+    </div>
+  </header>
 
-    <img class="hero-banner" src="FeatureGraphic_1024x500.png" alt="Neko Sprint Gameplay Feature Banner" />
+  <main>
+    <div class="container">
+      <section class="hero">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          3 games live · More in development
+        </div>
+        <h1>Small, punchy games.<br /><span>Each with its own world.</span></h1>
+        <p>
+          A home for my personal indie games and client game projects across mobile and desktop. Click any release to open its own custom-themed page.
+        </p>
+      </section>
 
-    <a class="cta" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
-      ▶ Get it on Google Play
-    </a>
+      <!-- Project Type Filter Bar -->
+      <div class="filter-bar" role="region" aria-label="Filter projects by type">
+        <div class="filter-group" role="group" aria-label="Project type filter">
+          <span class="filter-label">Filter:</span>
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All Projects</button>
+          <button class="filter-btn" type="button" data-filter="personal" aria-pressed="false">Personal</button>
+          <button class="filter-btn" type="button" data-filter="client" aria-pressed="false">Client</button>
+        </div>
 
-    <section class="grid">
-      <div class="feature">
-        <h3>🌸 Sakura Streets</h3>
-        <p>Run through dynamic day-to-twilight Japanese city streets filled with drifting cherry blossoms.</p>
+        <div class="legend" aria-hidden="true">
+          <span class="legend-item"><span class="dot-personal"></span>Personal</span>
+          <span class="legend-item"><span class="dot-client"></span>Client</span>
+        </div>
       </div>
-      <div class="feature">
-        <h3>🎩 Cute Wardrobe</h3>
-        <p>Spend your coins on hats, glasses, ties, and fun extras to customize your pink cat.</p>
-      </div>
-      <div class="feature">
-        <h3>🏅 16 Medals</h3>
-        <p>Complete challenges &amp; secret feats to earn coin rewards and climb Google Play leaderboards.</p>
-      </div>
-    </section>
+
+      <!-- MOBILE GAMES SECTION -->
+      <section id="mobile-games" class="platform-section" aria-label="Mobile Games">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </span>
+            <h2 class="section-title">Mobile Games</h2>
+          </div>
+          <span class="section-count" data-section-count="mobile">2 live</span>
+        </div>
+
+        <div class="games-grid" data-platform-grid="mobile">
+          <!-- Neko Sprint (Personal Project) -->
+          <article class="game-card playable" data-type="personal">
+            <a class="game-thumb" href="neko-sprint/">
+              <img src="neko-sprint/FeatureGraphic_1024x500.png" alt="Neko Sprint Gameplay Feature Banner" />
+              <div class="thumb-badges">
+                <span class="card-badge">Out Now · Android</span>
+                <span class="project-pill type-personal">Personal</span>
+              </div>
+            </a>
+            <div class="game-body">
+              <div class="game-meta-row">
+                <h3 class="game-title">Neko Sprint</h3>
+              </div>
+              <p class="game-desc">
+                Sprint down dynamic day-to-twilight Japanese sakura streets, dodge traffic and chasing dogs, collect coins, and unlock cute outfits &amp; 16 medals.
+              </p>
+              <div class="tag-row">
+                <span class="tag">Endless Runner</span>
+                <span class="tag">Android</span>
+                <span class="tag">Sakura Theme</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn-primary" href="neko-sprint/">
+                  Visit Game Page →
+                </a>
+                <a class="btn-ghost" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
+                  Google Play
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Graviton Escape (Client Project) -->
+          <article class="game-card playable" data-type="client">
+            <a class="game-thumb" href="graviton-escape/" style="background: radial-gradient(circle at 30% 30%, #162a56 0%, #070d1f 65%, #160c2b 100%); display: flex; align-items: center; justify-content: center; gap: 18px; padding: 20px; text-decoration: none;">
+              <img
+                src="https://play-lh.googleusercontent.com/GFL1iHngOicqefskwkXkZ_9Au7slIDXmOW68tiE2qHy5MxtqoD3C-Br91-Q9OACH8_ykKJ4tR0-l-IgW93GvQQ=s256-rw"
+                alt="Graviton Escape App Icon"
+                style="width: 82px; height: 82px; border-radius: 18px; border: 2px solid #38bdf8; box-shadow: 0 0 24px rgba(56, 189, 248, 0.4); flex-shrink: 0;"
+              />
+              <div style="text-align: left;">
+                <div style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #38bdf8;">Space Escape</div>
+                <div style="font-size: 1.35rem; font-weight: 800; letter-spacing: 0.03em; color: #eef6ff; line-height: 1.15;">GRAVITON<br />ESCAPE</div>
+              </div>
+              <div class="thumb-badges">
+                <span class="card-badge">Out Now · iOS &amp; Android</span>
+                <span class="project-pill type-client">Client</span>
+              </div>
+            </a>
+            <div class="game-body">
+              <div class="game-meta-row">
+                <h3 class="game-title">Graviton Escape</h3>
+              </div>
+              <p class="game-desc">
+                Gyroscope-based space survival arcade game. Dodge black holes, comets, alien crafts, and Flicky the rainbow space squid while customizing Riley the Astronaut.
+              </p>
+              <div class="tag-row">
+                <span class="tag">Space Arcade</span>
+                <span class="tag">iOS &amp; Android</span>
+                <span class="tag">Cosmic HUD Theme</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn-primary" href="graviton-escape/" style="background: #0ea5e9;">
+                  Visit Game Page →
+                </a>
+                <a class="btn-ghost" href="https://play.google.com/store/apps/details?id=com.Expedite.GravitonEscape" target="_blank" rel="noopener">
+                  Google Play
+                </a>
+                <a class="btn-ghost" href="https://apps.apple.com/app/graviton-escape/id6505033447" target="_blank" rel="noopener">
+                  App Store
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Next Mobile Game Slot -->
+          <article class="game-card upcoming" data-type="upcoming">
+            <div class="upcoming-banner">
+              <div class="upcoming-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </div>
+              <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Next Mobile Release</span>
+            </div>
+            <div class="game-body">
+              <h3 class="game-title" style="color: #cbd5e1;">More Mobile Games Soon</h3>
+              <p class="game-desc">
+                Upcoming personal and client mobile releases will be added here, each with its own themed page.
+              </p>
+              <div class="tag-row">
+                <span class="tag">iOS / Android</span>
+                <span class="tag">In Development</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty-filter-note" data-empty-note="mobile">
+          No mobile games listed under this filter yet — check back soon!
+        </div>
+      </section>
+
+      <!-- DESKTOP GAMES SECTION -->
+      <section id="desktop-games" class="platform-section" aria-label="Desktop Games">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </span>
+            <h2 class="section-title">Desktop Games</h2>
+          </div>
+          <span class="section-count" data-section-count="desktop">1 live</span>
+        </div>
+
+        <div class="games-grid" data-platform-grid="desktop">
+          <!-- Entity: Uncontained (Personal Desktop Project) -->
+          <article class="game-card playable" data-type="personal">
+            <a class="game-thumb" href="entity-uncontained/" style="background: #060911;">
+              <img src="entity-uncontained/assets/banner.jpg" alt="Entity: Uncontained Banner" />
+              <div class="thumb-badges">
+                <span class="card-badge">Updating · Windows PC</span>
+                <span class="project-pill type-personal">Personal</span>
+              </div>
+            </a>
+            <div class="game-body">
+              <div class="game-meta-row">
+                <h3 class="game-title">Entity: Uncontained</h3>
+              </div>
+              <p class="game-desc">
+                3D singleplayer survival horror. Keep your wife alive for five minutes against an unseen presence and rewind time at your own risk. Currently being updated on itch.io.
+              </p>
+              <div class="tag-row">
+                <span class="tag">Survival Horror</span>
+                <span class="tag">Windows PC</span>
+                <span class="tag">Being Updated</span>
+              </div>
+              <div class="card-actions">
+                <a class="btn-primary" href="entity-uncontained/" style="background: #df9040; color: #160c03;">
+                  Visit Game Page →
+                </a>
+                <a class="btn-ghost" href="https://lonely-ryder.itch.io/entity-uncontained" target="_blank" rel="noopener">
+                  itch.io (Updating)
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Desktop Coming Soon Slot -->
+          <article class="game-card upcoming" data-type="upcoming">
+            <div class="upcoming-banner">
+              <div class="upcoming-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+              </div>
+              <span style="font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Desktop Showcase</span>
+            </div>
+            <div class="game-body">
+              <h3 class="game-title" style="color: #cbd5e1;">Desktop Games Coming Soon</h3>
+              <p class="game-desc">
+                Personal and client PC / WebGL projects will appear here with dedicated pages tailored to each game's style.
+              </p>
+              <div class="tag-row">
+                <span class="tag">PC / Mac</span>
+                <span class="tag">Personal &amp; Client</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty-filter-note" data-empty-note="desktop">
+          No desktop games listed under this filter yet — check back soon!
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer>
-    <div><strong>Lord of Zipties</strong> • Indie Mobile Games</div>
-    <div>
-      <a href="/app-ads.txt">app-ads.txt</a>
+    <div class="container footer-row">
+      <div><strong>Lord of Zipties</strong> · Mobile &amp; Desktop Games</div>
+      <div>
+        <a href="/app-ads.txt">app-ads.txt</a>
+      </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('[data-filter]');
+      const grids = document.querySelectorAll('[data-platform-grid]');
+
+      function applyFilter(filter) {
+        buttons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-filter') === filter));
+        });
+
+        grids.forEach((grid) => {
+          const platform = grid.getAttribute('data-platform-grid');
+          const cards = grid.querySelectorAll('.game-card');
+          let visibleCount = 0;
+
+          cards.forEach((card) => {
+            const type = card.getAttribute('data-type');
+            const show = filter === 'all' ? true : type === filter;
+            card.classList.toggle('hidden-by-filter', !show);
+            if (show) visibleCount++;
+          });
+
+          const emptyNote = document.querySelector('[data-empty-note="' + platform + '"]');
+          if (emptyNote) {
+            emptyNote.classList.toggle('visible', visibleCount === 0);
+          }
+        });
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => applyFilter(btn.getAttribute('data-filter')));
+      });
+    })();
+  </script>
 </body>
 </html>
