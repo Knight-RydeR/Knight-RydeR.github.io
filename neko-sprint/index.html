@@ -4,458 +4,1595 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Neko Sprint — Endless Cat Runner by Lord of Zipties</title>
-  <meta name="description" content="Dash down Japanese sakura streets, dodge traffic, dress up your cat, and unlock 16 medals in Neko Sprint!" />
+  <meta name="theme-color" content="#241022" />
+  <meta name="description" content="Swipe between five Japanese sakura lanes, leap over roadblocks, read roadside dogs, dress up your cat in 15 accessories, and chase 16 medals in Neko Sprint!" />
   <meta property="og:title" content="Neko Sprint — Endless Cat Runner" />
-  <meta property="og:description" content="Dash down dynamic day-to-twilight Japanese sakura streets, dodge traffic &amp; dogs, and unlock cute outfits &amp; 16 medals!" />
-  <meta property="og:image" content="https://knight-ryder.github.io/neko-sprint/FeatureGraphic_1024x500.png" />
+  <meta property="og:description" content="Swipe between five lanes, dodge drifting traffic & charging dogs, unlock 15 accessories, and earn 16 medals." />
+  <meta property="og:image" content="https://knight-ryder.github.io/neko-sprint/assets/banner.jpg" />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ff5a73' stroke='%234a1c3a' stroke-width='5'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%23ffd454' stroke='%234a1c3a' stroke-width='4'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/webp" href="assets/icon.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <style>
     :root {
-      --plum: #4a1c3a;
-      --plum-deep: #301026;
-      --coral: #ff5a73;
-      --coral-hover: #ff4764;
-      --sakura: #ffd3e2;
-      --gold: #ffd454;
+      --ink: #3c1630;
+      --ink-deep: #260c1f;
+      --coral: #ff5672;
+      --coral-dark: #e03e5a;
+      --gold: #ffd452;
+      --mint: #2ec986;
+      --teal: #38bdf8;
+      --sakura: #ffcfe0;
 
-      /* Dynamic Street-Time tokens (default: Sakura Morning) */
-      --bg-grad: linear-gradient(160deg, #ffe3ee 0%, #fff7fa 46%, #dff3ff 100%);
-      --card-bg: #fff8fb;
-      --feature-bg: #ffffff;
-      --ink: #4a1c3a;
-      --muted: #6e4860;
-      --pill-bg: rgba(255, 255, 255, 0.82);
-      --petal-color: rgba(255, 134, 173, 0.55);
-      --shadow-tint: rgba(74, 28, 58, 0.14);
+      /* Dynamic Street Time Theme (default: Rich Sakura — no washed-out white voids) */
+      --page-bg: #241022;
+      --nav-bg: rgba(36, 16, 34, 0.9);
+      --nav-text: #fff4f8;
+      --nav-muted: #d6b6c9;
+      --frame-bg: linear-gradient(155deg, #ffe7f0 0%, #ffd8e8 100%);
+      --frame-alt: linear-gradient(155deg, #e7f3ff 0%, #f5e6ff 100%);
+      --frame-dark: linear-gradient(155deg, #2d1436 0%, #1d102a 100%);
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-soft: #ffe3ee;
+      --text: #36122b;
+      --muted: #653f58;
+      --border: #3c1630;
+      --shadow-hard: #160714;
+      --shadow-soft: rgba(12, 4, 12, 0.35);
+      --petal: rgba(255, 146, 184, 0.62);
     }
 
     body[data-time="sunset"] {
-      --bg-grad: linear-gradient(160deg, #ffccb0 0%, #ffe6d2 45%, #f9c4d2 100%);
-      --card-bg: #fff8f2;
-      --feature-bg: #fffdfb;
-      --ink: #4a1c3a;
-      --muted: #764854;
-      --pill-bg: rgba(255, 248, 242, 0.86);
-      --petal-color: rgba(255, 120, 102, 0.5);
-      --shadow-tint: rgba(92, 34, 48, 0.16);
+      --page-bg: #2a131c;
+      --nav-bg: rgba(42, 19, 28, 0.92);
+      --frame-bg: linear-gradient(155deg, #ffd8c2 0%, #ffc8d4 100%);
+      --frame-alt: linear-gradient(155deg, #ffe3cc 0%, #f9d1e0 100%);
+      --frame-dark: linear-gradient(155deg, #3c1828 0%, #24101d 100%);
+      --surface: rgba(255, 251, 247, 0.9);
+      --surface-soft: #ffe6d6;
+      --text: #3c1630;
+      --muted: #704250;
+      --petal: rgba(255, 134, 108, 0.56);
     }
 
     body[data-time="twilight"] {
-      --bg-grad: linear-gradient(160deg, #211235 0%, #371c57 48%, #1a2954 100%);
-      --card-bg: #2a1842;
-      --feature-bg: #352052;
-      --ink: #fff2f8;
-      --muted: #d5b9dc;
-      --pill-bg: rgba(42, 24, 66, 0.85);
-      --petal-color: rgba(255, 165, 200, 0.42);
-      --shadow-tint: rgba(10, 4, 22, 0.45);
+      --page-bg: #12091f;
+      --nav-bg: rgba(18, 9, 31, 0.92);
+      --frame-bg: linear-gradient(155deg, #271340 0%, #1b1538 100%);
+      --frame-alt: linear-gradient(155deg, #1d1b42 0%, #2c1545 100%);
+      --frame-dark: linear-gradient(155deg, #1b0e2e 0%, #121735 100%);
+      --surface: rgba(49, 28, 79, 0.9);
+      --surface-soft: #3c235e;
+      --text: #fff3f8;
+      --muted: #d2b4dc;
+      --border: #ff8fb3;
+      --shadow-hard: #080310;
+      --shadow-soft: rgba(0, 0, 0, 0.5);
+      --petal: rgba(255, 168, 206, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+
+    ::selection {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    a, button, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2.5px solid var(--coral);
+      outline-offset: 3px;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    #streets, #wardrobe, #medals, #download {
+      scroll-margin-top: 78px;
+    }
 
     body {
       font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      color: var(--ink);
-      background: var(--bg-grad);
+      background: var(--page-bg);
+      background-attachment: fixed;
+      color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 18px 56px;
-      position: relative;
       overflow-x: hidden;
-      transition: background 0.35s ease, color 0.25s ease;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: color 0.25s ease;
     }
 
-    /* Subtle drifting sakura petals */
-    .petals {
+    /* Ambient GSAP-driven Sakura Petals Layer */
+    .petals-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      overflow: hidden;
       z-index: 0;
+      overflow: hidden;
     }
 
     .petal {
       position: absolute;
-      width: 14px;
+      width: 15px;
       height: 10px;
-      border-radius: 80% 0 80% 0;
-      background: var(--petal-color);
-      animation: drift 11s ease-in-out infinite;
+      border-radius: 85% 0 85% 0;
+      background: var(--petal);
     }
 
-    .petal:nth-child(1) { top: 8%; left: 10%; animation-duration: 10s; }
-    .petal:nth-child(2) { top: 22%; right: 12%; width: 12px; height: 9px; animation-duration: 13s; animation-delay: -3s; }
-    .petal:nth-child(3) { top: 55%; left: 6%; width: 16px; height: 11px; animation-duration: 14s; animation-delay: -6s; }
-    .petal:nth-child(4) { top: 72%; right: 8%; width: 11px; height: 8px; animation-duration: 11s; animation-delay: -2s; }
-    .petal:nth-child(5) { top: 38%; right: 20%; width: 10px; height: 7px; animation-duration: 15s; animation-delay: -8s; }
-
-    @keyframes drift {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(22px, 18px) rotate(35deg); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .petal { animation: none; }
-    }
-
-    .shell {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 800px;
-    }
-
-    /* Top utility bar: back to hub + street time switcher */
-    .topbar {
+    /* Sticky Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 62px;
+      background: var(--nav-bg);
+      border-bottom: 1.5px solid rgba(255, 195, 220, 0.16);
+      backdrop-filter: blur(12px);
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      padding: 0 24px;
+      color: var(--nav-text);
+    }
+
+    .navbar-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 16px;
     }
 
-    .back-link {
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hub-back {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 15px;
+      gap: 6px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--ink);
-      border: 2.5px solid var(--plum);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      color: var(--nav-text);
       text-decoration: none;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.88rem;
-      box-shadow: 0 3px 0 var(--plum-deep);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-      backdrop-filter: blur(6px);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.15s ease;
     }
 
-    .back-link:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 0 var(--plum-deep);
-    }
+    .hub-back:hover { background: rgba(255, 255, 255, 0.16); }
 
-    .time-toggle {
+    .brand-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      border: 2.5px solid var(--plum);
-      box-shadow: 0 3px 0 var(--plum-deep);
-      backdrop-filter: blur(6px);
+      gap: 9px;
+      text-decoration: none;
+      color: var(--nav-text);
     }
 
-    .time-label {
-      font-size: 0.75rem;
+    .brand-chip img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      object-fit: cover;
+    }
+
+    .brand-chip span {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-links a {
+      color: var(--nav-muted);
+      text-decoration: none;
       font-weight: 800;
-      color: var(--muted);
-      padding: 0 6px 0 8px;
+      font-size: 0.86rem;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover { color: #fff; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
     }
 
     .time-btn {
       border: none;
       background: transparent;
-      color: var(--ink);
+      color: var(--nav-muted);
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.82rem;
-      padding: 6px 12px;
+      font-size: 0.74rem;
+      padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
     .time-btn[aria-pressed="true"] {
-      background: var(--plum);
-      color: #fff7fa;
-    }
-
-    body[data-time="twilight"] .time-btn[aria-pressed="true"] {
       background: var(--coral);
       color: #fff;
     }
 
-    .card {
-      width: 100%;
-      background: var(--card-bg);
-      border: 4px solid var(--plum);
-      border-radius: 32px;
-      box-shadow: 0 12px 0 var(--plum-deep), 0 24px 48px var(--shadow-tint);
-      padding: 42px 36px;
-      text-align: center;
-      transition: background 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .badge {
-      display: inline-block;
-      background: var(--plum);
-      color: #fff7fa;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.88rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 8px 20px;
-      border-radius: 999px;
-      margin-bottom: 16px;
-    }
-
-    body[data-time="twilight"] .badge {
-      background: #4f2573;
-      border: 2px solid rgba(255, 211, 226, 0.25);
-    }
-
-    h1 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(2.8rem, 7vw, 4.3rem);
-      line-height: 1.04;
-      letter-spacing: 0.02em;
-      margin-bottom: 14px;
-      color: var(--coral);
-      -webkit-text-stroke: 6px var(--plum);
-      paint-order: stroke fill;
-      text-shadow: 0 5px 0 var(--plum-deep);
-    }
-
-    h1 span {
-      color: var(--gold);
-    }
-
-    .lead {
-      font-size: 1.12rem;
-      color: var(--muted);
-      max-width: 550px;
-      margin: 0 auto 26px;
-      line-height: 1.6;
-      font-weight: 700;
-    }
-
-    .hero-banner {
-      display: block;
-      width: 100%;
-      max-width: 680px;
-      height: auto;
-      margin: 0 auto 28px;
-      border-radius: 22px;
-      border: 4px solid var(--plum);
-      box-shadow: 0 8px 0 rgba(48, 16, 38, 0.32);
-    }
-
-    .cta {
+    .nav-cta {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
       background: var(--coral);
       color: #fff;
       text-decoration: none;
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.2rem;
-      padding: 16px 34px;
-      border-radius: 999px;
-      border: 3px solid var(--plum);
-      box-shadow: 0 6px 0 var(--plum-deep);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      font-size: 0.84rem;
+      border: 2px solid #fff;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .cta:hover {
-      background: var(--coral-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 0 var(--plum-deep);
+    .nav-cta:hover { transform: translateY(-1px); opacity: 0.94; }
+
+    /* Main Container — Tighter, Punchy Section Flow */
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .cta:active {
-      transform: translateY(3px);
-      box-shadow: 0 3px 0 var(--plum-deep);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-      gap: 16px;
-      margin-top: 36px;
-      text-align: left;
-    }
-
-    .feature {
-      background: var(--feature-bg);
-      border: 3px solid var(--plum);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 5px 0 rgba(48, 16, 38, 0.18);
+    /* Framed Viewport Section Shell */
+    .stage-frame {
+      background: var(--frame-bg);
+      border: 3px solid var(--border);
+      border-radius: 32px;
+      box-shadow: 0 18px 48px var(--shadow-soft);
+      padding: 38px 38px;
+      position: relative;
+      overflow: hidden;
       transition: background 0.3s ease;
     }
 
-    .feature-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+    .stage-frame.frame-alt {
+      background: var(--frame-alt);
     }
 
-    .feature-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      border: 2px solid var(--plum);
+    .stage-frame.frame-dark {
+      background: var(--frame-dark);
+      color: #fff3f8;
+      border-color: rgba(255, 168, 206, 0.35);
+    }
+
+    .stage-frame.frame-dark .section-heading,
+    .stage-frame.frame-dark .medal-title,
+    .stage-frame.frame-dark .lb-box strong {
+      color: #fff3f8;
+    }
+
+    .stage-frame.frame-dark .section-sub,
+    .stage-frame.frame-dark .medal-desc,
+    .stage-frame.frame-dark .lb-box span {
+      color: #d6b8df;
+    }
+
+    .stage-frame.frame-dark .medal-row,
+    .stage-frame.frame-dark .lb-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 168, 206, 0.28);
+      box-shadow: none;
+    }
+
+    .stage-frame.frame-dark .medal-bar {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 168, 206, 0.3);
+    }
+
+    .stage-frame.frame-dark .screen-toggle-row {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 168, 206, 0.3);
+    }
+
+    .stage-frame.frame-dark .mini-tab {
+      color: #d6b8df;
+    }
+
+    .stage-frame.frame-hero {
+      background: #240e22;
+      color: #fff6fa;
+      border-color: rgba(255, 168, 206, 0.35);
+      isolation: isolate;
+    }
+
+    .stage-frame.frame-hero::before {
+      content: "";
+      position: absolute;
+      inset: -16px;
+      background: url('assets/banner.jpg') center / cover no-repeat;
+      filter: blur(16px);
+      transform: scale(1.08);
+      opacity: 0.45;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .stage-frame.frame-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(32, 12, 30, 0.84) 0%, rgba(52, 18, 46, 0.68) 55%, rgba(28, 12, 32, 0.72) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .stage-frame.frame-hero .hero-lead,
+    .stage-frame.frame-hero .spec-item span,
+    .stage-frame.frame-hero p {
+      color: #e4c9d8;
+    }
+
+    .stage-frame.frame-hero .spec-item strong {
+      color: #fff;
+    }
+
+    .stage-frame.frame-hero .hero-specs {
+      border-top-color: rgba(255, 211, 226, 0.22);
+    }
+
+    .stage-frame.frame-hero .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: none;
+    }
+
+    .stage-frame.frame-hero .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .mono-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    /* Section 1: Hero */
+    .hero-grid {
       display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 36px;
+      align-items: center;
+      min-height: 58dvh;
     }
 
-    .icon-sakura { background: #ffe3ee; color: #ff5a73; }
-    .icon-wardrobe { background: #dff3ff; color: #4a1c3a; }
-    .icon-medals { background: #fff2cc; color: #d48200; }
+    .hero-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(3rem, 6.2vw, 5.1rem);
+      line-height: 0.96;
+      letter-spacing: -0.01em;
+      color: var(--coral);
+      -webkit-text-stroke: 6px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 0 6px 0 var(--shadow-hard);
+      margin-bottom: 18px;
+    }
 
-    .feature h3 {
+    .hero-title span {
+      color: var(--gold);
+      display: block;
+    }
+
+    .hero-lead {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--muted);
+      max-width: 500px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 15px 30px;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #fff;
+      text-decoration: none;
       font-family: 'Fredoka', sans-serif;
       font-size: 1.1rem;
-      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 0 6px 0 var(--shadow-hard);
+      white-space: nowrap;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
     }
 
-    .feature p {
-      font-size: 0.94rem;
-      color: var(--muted);
-      line-height: 1.48;
-      font-weight: 600;
+    .btn-primary:hover {
+      background: var(--coral-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--shadow-hard);
     }
 
-    footer {
-      margin-top: 32px;
-      font-size: 0.9rem;
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 var(--shadow-hard);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 24px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      border: 3px solid var(--border);
+      box-shadow: 0 5px 0 var(--shadow-hard);
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-secondary:hover { transform: translateY(-2px); }
+
+    .hero-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      padding-top: 22px;
+      border-top: 2px dashed rgba(110, 72, 96, 0.25);
+    }
+
+    .spec-item strong {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .spec-item span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--muted);
-      text-align: center;
-      line-height: 1.8;
+    }
+
+    /* Landscape Phone Mockup Shell (matches Neko Sprint's 16:9 landscape gameplay) */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      width: 100%;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 16 / 9;
+      background: #1b1024;
+      border-radius: 30px;
+      padding: 11px 22px 11px 26px;
+      border: 4px solid var(--ink);
+      box-shadow: 0 14px 0 var(--shadow-hard), 0 26px 52px rgba(38, 12, 31, 0.26);
+      position: relative;
+    }
+
+    .phone-notch {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 54px;
+      border-radius: 999px;
+      background: #0e0714;
+      z-index: 6;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      background: #23142e;
+    }
+
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .floating-icon-badge {
+      position: absolute;
+      bottom: -22px;
+      right: -14px;
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      border: 3.5px solid var(--ink);
+      box-shadow: 0 8px 0 var(--shadow-hard);
+      overflow: hidden;
+      background: #fff;
+      z-index: 8;
+    }
+
+    .floating-icon-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Section 2: GSAP Scrollytelling — The Streets Fight Back */
+    .section-intro {
+      max-width: 620px;
+      margin-bottom: 26px;
+    }
+
+    .section-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .scrolly-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .chapters-col {
+      position: relative;
+      padding-left: 24px;
+      border-left: 3px solid rgba(255, 86, 114, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chapter-card {
+      position: relative;
+      padding: 22px 24px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      opacity: 0.56;
+      transform: translateX(0);
+      transition: opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .chapter-card::before {
+      content: "";
+      position: absolute;
+      left: -34px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .chapter-card.is-active {
+      opacity: 1;
+      box-shadow: 0 7px 0 var(--shadow-hard);
+      transform: translateX(4px);
+    }
+
+    .chapter-card.is-active::before {
+      background: var(--coral);
+      transform: translateY(-50%) scale(1.2);
+    }
+
+    .chapter-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 4px;
+    }
+
+    .chapter-card h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .chapter-card p {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Sticky Preview Column */
+    .sticky-col {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .scene-caption-bar {
+      width: 100%;
+      max-width: 560px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-hud {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .preview-counter {
+      color: var(--coral);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .screen-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .screen-slide.is-active {
+      opacity: 1;
+    }
+
+    .chapter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chap-pill {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .chap-pill[aria-pressed="true"] {
+      background: var(--coral);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Section 3: Interactive Wardrobe Studio */
+    .wardrobe-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 24px 0 20px;
+    }
+
+    .slot-btn {
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .slot-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .slot-btn[aria-pressed="true"] {
+      background: var(--surface-soft);
+      box-shadow: 0 6px 0 var(--shadow-hard);
+    }
+
+    .slot-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--coral);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .slot-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      margin: 4px 0;
+    }
+
+    .slot-note {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .wardrobe-readout {
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 2.5px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
       font-weight: 700;
     }
 
-    footer a {
+    .shuffle-btn {
+      border: 2.5px solid var(--ink);
+      background: var(--gold);
       color: var(--ink);
-      font-weight: 800;
-      text-decoration: none;
-      border-bottom: 2px solid var(--sakura);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.9rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 var(--shadow-hard);
+      cursor: pointer;
+      transition: transform 0.12s ease;
     }
 
-    footer a:hover {
-      border-bottom-color: var(--coral);
+    .shuffle-btn:hover { transform: translateY(-1px); }
+
+    .screen-toggle-row {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      margin-top: 16px;
+    }
+
+    .mini-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mini-tab[aria-pressed="true"] {
+      background: var(--mint);
+      color: #133625;
+    }
+
+    /* Section 4: Chase Your Best (Medals & Leaderboards) */
+    .medals-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .medal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .medal-row {
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: 0 6px 0 var(--shadow-hard);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .medal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .medal-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+
+    .coin-reward {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+    }
+
+    .medal-desc {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .medal-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      overflow: hidden;
+    }
+
+    .medal-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--coral), var(--gold));
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+
+    .leaderboard-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .lb-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 2.5px solid var(--border);
+    }
+
+    .lb-box strong {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+    }
+
+    .lb-box span {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Section 5: Download CTA + Footer */
+    .closing-frame {
+      text-align: center;
+      padding: 54px 36px;
+    }
+
+    .closing-frame h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .closing-frame p {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 28px;
+    }
+
+    .footer-bar {
+      margin-top: 8px;
+      padding: 14px 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--nav-muted);
     }
 
     .footer-links {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 4px;
+      align-items: center;
+      gap: 18px;
     }
 
-    @media (max-width: 540px) {
-      body { padding: 16px 12px 44px; }
-      .card { padding: 28px 18px; border-radius: 26px; }
-      .time-label { display: none; }
-      .lead { font-size: 1rem; }
-      .cta { width: 100%; justify-content: center; font-size: 1.1rem; padding: 14px 24px; }
+    .footer-bar a {
+      color: var(--nav-text);
+      text-decoration: none;
+      border-bottom: 2px solid rgba(255, 207, 224, 0.35);
+    }
+
+    .footer-bar a:hover { border-bottom-color: var(--coral); }
+
+    /* Global Motion Toggle (Bottom-Left like Graviton) */
+    .motion-toggle {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 60;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: 0 4px 0 var(--shadow-hard);
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .hero-grid, .scrolly-grid, .wardrobe-grid, .medals-grid {
+        grid-template-columns: 1fr;
+      }
+      .sticky-col {
+        position: static;
+        order: -1;
+      }
+      .chapters-col {
+        padding-left: 0;
+        border-left: none;
+      }
+      .chapter-card {
+        opacity: 1;
+        min-height: auto;
+      }
+      .chapter-card::before { display: none; }
+      .stage-frame { padding: 32px 22px; border-radius: 26px; }
+      .floating-icon-badge { right: 8px; bottom: -16px; width: 66px; height: 66px; }
+      .phone-frame { padding: 8px 16px 8px 20px; border-radius: 22px; }
+      .phone-screen { border-radius: 13px; }
+      .phone-notch { width: 6px; height: 38px; left: 7px; }
+    }
+
+    @media (max-width: 560px) {
+      .navbar { padding: 0 14px; }
+      .nav-cta { display: none; }
+      .page-wrap { padding: 18px 12px 84px; gap: 24px; }
+      .slot-grid, .leaderboard-strip { grid-template-columns: 1fr; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
     }
   </style>
 </head>
 <body data-time="morning">
-  <div class="petals" aria-hidden="true">
-    <span class="petal"></span>
-    <span class="petal"></span>
-    <span class="petal"></span>
-    <span class="petal"></span>
-    <span class="petal"></span>
-  </div>
+  <!-- Ambient Sakura Petals -->
+  <div class="petals-layer" id="petals-layer" aria-hidden="true"></div>
 
-  <div class="shell">
-    <nav class="topbar" aria-label="Page navigation and street time">
-      <a class="back-link" href="../">
-        ← Lord of Zipties
-      </a>
-
-      <div class="time-toggle" role="group" aria-label="Street time of day">
-        <span class="time-label">Street Time:</span>
-        <button class="time-btn" type="button" data-set-time="morning" aria-pressed="true">Sakura</button>
-        <button class="time-btn" type="button" data-set-time="sunset" aria-pressed="false">Sunset</button>
-        <button class="time-btn" type="button" data-set-time="twilight" aria-pressed="false">Twilight</button>
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <a class="hub-back" href="../">← Hub</a>
+        <a class="brand-chip" href="#top">
+          <img src="assets/icon.webp" alt="Neko Sprint Icon" />
+          <span>NEKO SPRINT</span>
+        </a>
       </div>
-    </nav>
 
-    <main class="card">
-      <div class="badge">Dash • Dodge • Dress Up</div>
-      <h1>NEKO <span>SPRINT</span></h1>
-      <p class="lead">
-        Sprint down vibrant Japanese sakura streets, leap over roadblocks, dodge traffic and chasing dogs, collect coins, and unlock cute outfits &amp; medals!
+      <nav class="nav-links" aria-label="Neko Sprint sections">
+        <a href="#streets">The Streets</a>
+        <a href="#wardrobe">Wardrobe</a>
+        <a href="#medals">Medals &amp; Stats</a>
+        <a href="#download">Download</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="time-pill" role="group" aria-label="Street time">
+          <button class="time-btn" type="button" data-set-time="morning" aria-pressed="true">Sakura</button>
+          <button class="time-btn" type="button" data-set-time="sunset" aria-pressed="false">Sunset</button>
+          <button class="time-btn" type="button" data-set-time="twilight" aria-pressed="false">Twilight</button>
+        </div>
+        <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
+          Google Play ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap" id="top">
+    <!-- SECTION 1: HERO -->
+    <section class="stage-frame frame-hero hero-grid">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          NEKO
+          <span>SPRINT</span>
+        </h1>
+        <p class="hero-lead">
+          One very determined cat. Five busy Japanese sakura lanes. Swipe past drifting traffic, leap roadblocks, read roadside dogs, and dress up for every run.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            Get it on Google Play
+          </a>
+          <a class="btn-secondary" href="#streets">
+            Explore the Streets ↓
+          </a>
+        </div>
+
+        <div class="hero-specs">
+          <div class="spec-item">
+            <strong>5 Lanes</strong>
+            <span>Swipe &amp; Leap</span>
+          </div>
+          <div class="spec-item">
+            <strong>15 Items</strong>
+            <span>4 Wardrobe Slots</span>
+          </div>
+          <div class="spec-item">
+            <strong>16 Medals</strong>
+            <span>Coin Rewards</span>
+          </div>
+          <div class="spec-item">
+            <strong>Android</strong>
+            <span>Free to Play</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-stage">
+        <div class="phone-frame" id="hero-phone">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-screen">
+            <img src="assets/menu.webp" alt="Neko Sprint main menu showing the pink cat on a Japanese pedestrian bridge" fetchpriority="high" />
+          </div>
+          <div class="floating-icon-badge" id="hero-icon">
+            <img src="assets/icon.webp" alt="Neko Sprint cat icon wearing a top hat and monocle" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: GSAP SCROLLYTELLING — THE STREETS FIGHT BACK -->
+    <section class="stage-frame" id="streets">
+      <div class="section-intro">
+        <h2 class="section-heading">The streets fight back.</h2>
+        <p class="section-sub">
+          Every run plays out differently, and the further you sprint, the busier and faster the city gets. Scroll through each hazard below.
+        </p>
+      </div>
+
+      <div class="scrolly-grid">
+        <div class="chapters-col">
+          <article class="chapter-card is-active" data-chapter="0" role="button" tabindex="0">
+            <span class="chapter-num">01 — FIVE LANES</span>
+            <h3>Swipe, weave &amp; leap</h3>
+            <p>
+              Cut cleanly across five asphalt lanes lined with cherry blossoms, snatch spinning gold coin lines, and time your jumps over roadblocks.
+            </p>
+          </article>
+
+          <article class="chapter-card" data-chapter="1" role="button" tabindex="0">
+            <span class="chapter-num">02 — DRIFTING TRAFFIC</span>
+            <h3>Nothing stays in its lane</h3>
+            <p>
+              Cars and pedestrians drift unpredictably between lanes as you run. Stay loose and read the gaps before they close on you.
+            </p>
+          </article>
+
+          <article class="chapter-card" data-chapter="2" role="button" tabindex="0">
+            <span class="chapter-num">03 — CROSSING STREETS</span>
+            <h3>Watch the intersections</h3>
+            <p>
+              Wide zebra crosswalks open up ahead — sending cross-traffic sweeping straight across your path right when speed ramps up.
+            </p>
+          </article>
+
+          <article class="chapter-card" data-chapter="3" role="button" tabindex="0">
+            <span class="chapter-num">04 — READ THE DOGS</span>
+            <h3>Some bark. Others charge.</h3>
+            <p>
+              Dogs watch the road from the curb. Read where they're looking before you pass — a split-second misread means a sudden lunge into your lane.
+            </p>
+          </article>
+        </div>
+
+        <div class="sticky-col">
+          <div class="preview-hud">
+            <span id="street-hud-label">FIVE LANES</span>
+            <span class="preview-counter" id="street-hud-count">01 / 04</span>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <img class="screen-slide is-active" data-slide="0" src="assets/lanes.webp" alt="Five-lane street gameplay with spinning coins" loading="lazy" />
+              <img class="screen-slide" data-slide="1" src="assets/sakura.webp" alt="Sakura cherry blossom trees lining the five-lane street" loading="lazy" />
+              <img class="screen-slide" data-slide="2" src="assets/crosswalk.webp" alt="Crosswalk intersection gameplay with oncoming hazard" loading="lazy" />
+              <img class="screen-slide" data-slide="3" src="assets/menu.webp" alt="Neko Sprint street overview" loading="lazy" />
+            </div>
+          </div>
+
+          <div class="scene-caption-bar">
+            <div class="chapter-pills" role="group" aria-label="Jump to street chapter">
+              <button class="chap-pill" type="button" data-jump="0" aria-pressed="true">01 Lanes</button>
+              <button class="chap-pill" type="button" data-jump="1" aria-pressed="false">02 Traffic</button>
+              <button class="chap-pill" type="button" data-jump="2" aria-pressed="false">03 Crossings</button>
+              <button class="chap-pill" type="button" data-jump="3" aria-pressed="false">04 Dogs</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE WARDROBE STUDIO -->
+    <section class="stage-frame frame-alt" id="wardrobe">
+      <div class="wardrobe-grid">
+        <div class="phone-stage" style="flex-direction: column;">
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <img class="screen-slide is-active" id="wardrobe-img-0" src="assets/wardrobe.webp" alt="Neko Sprint 3D Cat Wardrobe customization screen" loading="lazy" />
+              <img class="screen-slide" id="wardrobe-img-1" src="assets/store.webp" alt="Neko Sprint Store popup showing Wardrobe and Coin Shop" loading="lazy" />
+            </div>
+          </div>
+          <div class="screen-toggle-row" role="group" aria-label="Wardrobe screen view">
+            <button class="mini-tab" type="button" data-wardrobe-view="0" aria-pressed="true">Wardrobe UI</button>
+            <button class="mini-tab" type="button" data-wardrobe-view="1" aria-pressed="false">Store Menu</button>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-heading">15 accessories. Four slots.</h2>
+          <p class="section-sub">
+            Collect coins on every run and mix &amp; match across Head, Face, Neck, and Extra slots until your cat looks exactly right.
+          </p>
+
+          <div class="slot-grid" role="group" aria-label="Wardrobe slots">
+            <button class="slot-btn" type="button" data-slot="head" aria-pressed="true">
+              <div class="slot-code">SLOT 01</div>
+              <div class="slot-name">Head</div>
+              <div class="slot-note">Top hats, caps &amp; headgear</div>
+            </button>
+            <button class="slot-btn" type="button" data-slot="face" aria-pressed="false">
+              <div class="slot-code">SLOT 02</div>
+              <div class="slot-name">Face</div>
+              <div class="slot-note">Monocles, shades &amp; glasses</div>
+            </button>
+            <button class="slot-btn" type="button" data-slot="neck" aria-pressed="false">
+              <div class="slot-code">SLOT 03</div>
+              <div class="slot-name">Neck</div>
+              <div class="slot-note">Ties, bowties &amp; collars</div>
+            </button>
+            <button class="slot-btn" type="button" data-slot="extra" aria-pressed="false">
+              <div class="slot-code">SLOT 04</div>
+              <div class="slot-name">Extra</div>
+              <div class="slot-note">Playful finishing touches</div>
+            </button>
+          </div>
+
+          <div class="wardrobe-readout">
+            <span id="slot-readout"><strong>Head Slot:</strong> Stack a sharp top hat or playful cap right on your pink runner.</span>
+            <button class="shuffle-btn" type="button" id="shuffle-slot">Shuffle Slot</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CHASE YOUR BEST — MEDALS & STATS -->
+    <section class="stage-frame frame-dark" id="medals">
+      <div class="medals-grid">
+        <div>
+          <h2 class="section-heading">16 medals &amp; live leaderboards.</h2>
+          <p class="section-sub">
+            Every achievement drops bonus coins straight into your wardrobe fund, while Google Play Games tracks your best runs against other players.
+          </p>
+
+          <div class="medal-list">
+            <div class="medal-row">
+              <div class="medal-top">
+                <span class="medal-title">City Sprinter</span>
+                <span class="coin-reward">+150 COINS</span>
+              </div>
+              <div class="medal-desc">Sprint 2,000m in a single run without wiping out.</div>
+              <div class="medal-bar"><div class="medal-fill" style="width: 72%;"></div></div>
+            </div>
+
+            <div class="medal-row">
+              <div class="medal-top">
+                <span class="medal-title">Dress-Up</span>
+                <span class="coin-reward">+150 COINS</span>
+              </div>
+              <div class="medal-desc">Unlock 8 cosmetics across your cat's wardrobe slots.</div>
+              <div class="medal-bar"><div class="medal-fill" style="width: 58%;"></div></div>
+            </div>
+
+            <div class="medal-row">
+              <div class="medal-top">
+                <span class="medal-title">Top Gear</span>
+                <span class="coin-reward">+400 COINS</span>
+              </div>
+              <div class="medal-desc">Push through high-speed traffic to reach 4,000m in one run.</div>
+              <div class="medal-bar"><div class="medal-fill" style="width: 44%;"></div></div>
+            </div>
+          </div>
+
+          <div class="leaderboard-strip">
+            <div class="lb-box">
+              <strong>Longest Run</strong>
+              <span>Google Play Games Leaderboard</span>
+            </div>
+            <div class="lb-box">
+              <strong>Most Coins (1 Run)</strong>
+              <span>Google Play Games Leaderboard</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone-stage" style="flex-direction: column;">
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <img class="screen-slide is-active" id="medals-img-0" src="assets/medals.webp" alt="Neko Sprint 16 Medals achievement screen" loading="lazy" />
+              <img class="screen-slide" id="medals-img-1" src="assets/stats.webp" alt="Neko Sprint lifetime statistics screen" loading="lazy" />
+            </div>
+          </div>
+          <div class="screen-toggle-row" role="group" aria-label="Medals or Statistics preview">
+            <button class="mini-tab" type="button" data-medals-view="0" aria-pressed="true">Medals (16)</button>
+            <button class="mini-tab" type="button" data-medals-view="1" aria-pressed="false">Lifetime Stats</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DOWNLOAD & FOOTER -->
+    <section class="stage-frame frame-hero closing-frame" id="download">
+      <h2>How far can your cat go?</h2>
+      <p>
+        Available now on Android. Swipe into the sakura streets, chase your personal best, and unlock all 16 medals.
       </p>
-
-      <img class="hero-banner" src="FeatureGraphic_1024x500.png" alt="Neko Sprint Gameplay Feature Banner" />
-
-      <a class="cta" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
+      <a class="btn-primary" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        Get it on Google Play
+        Get Neko Sprint on Google Play
       </a>
+    </section>
 
-      <section class="grid" aria-label="Game features">
-        <div class="feature">
-          <div class="feature-head">
-            <span class="feature-icon icon-sakura" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 0 1 3.5 6A4 4 0 0 1 19 15.5 4 4 0 0 1 12 21a4 4 0 0 1-7-5.5A4 4 0 0 1 8.5 8 4 4 0 0 1 12 2Z"/></svg>
-            </span>
-            <h3>Sakura Streets</h3>
-          </div>
-          <p>Run through dynamic day-to-twilight Japanese city streets filled with drifting cherry blossoms.</p>
-        </div>
-
-        <div class="feature">
-          <div class="feature-head">
-            <span class="feature-icon icon-wardrobe" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M6 17l2-9h8l2 9"/></svg>
-            </span>
-            <h3>Cute Wardrobe</h3>
-          </div>
-          <p>Spend your coins on hats, glasses, ties, and fun extras to customize your pink cat.</p>
-        </div>
-
-        <div class="feature">
-          <div class="feature-head">
-            <span class="feature-icon icon-medals" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="14" r="6"/><path d="M9 2h6l-1 6h-4z"/></svg>
-            </span>
-            <h3>16 Medals</h3>
-          </div>
-          <p>Complete challenges &amp; secret feats to earn coin rewards and climb Google Play leaderboards.</p>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <div><strong>Lord of Zipties</strong> • Indie Mobile Games</div>
+    <footer class="footer-bar">
+      <span><strong>Lord of Zipties</strong> · Personal Mobile Project</span>
       <div class="footer-links">
-        <a href="../">All Games</a>
+        <a href="../">← All Games</a>
+        <a href="#top">Back to top ↑</a>
         <a href="/app-ads.txt">app-ads.txt</a>
       </div>
     </footer>
-  </div>
+  </main>
+
+  <button class="motion-toggle" type="button" id="motion-toggle" aria-pressed="true">MOTION ON</button>
 
   <script>
-    (function () {
-      const buttons = document.querySelectorAll('[data-set-time]');
-      function setTime(mode) {
-        document.body.setAttribute('data-time', mode);
-        buttons.forEach((btn) => {
-          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-time') === mode));
+    window.addEventListener('DOMContentLoaded', function () {
+      // 1. Street Time Switcher (Sakura / Sunset / Twilight)
+      const timeBtns = document.querySelectorAll('[data-set-time]');
+      timeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-set-time');
+          document.body.setAttribute('data-time', mode);
+          timeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      // 2. Streets Chapter Controller (works with both GSAP ScrollTrigger & clicks)
+      const chapterCards = Array.from(document.querySelectorAll('.chapter-card'));
+      const streetSlides = Array.from(document.querySelectorAll('#streets .screen-slide'));
+      const chapPills = Array.from(document.querySelectorAll('[data-jump]'));
+      const hudLabel = document.getElementById('street-hud-label');
+      const hudCount = document.getElementById('street-hud-count');
+      const labels = ['FIVE LANES', 'DRIFTING TRAFFIC', 'CROSSING STREETS', 'READ THE DOGS'];
+
+      function activateChapter(idx) {
+        chapterCards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+        streetSlides.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+        chapPills.forEach((p, i) => p.setAttribute('aria-pressed', String(i === idx)));
+        if (hudLabel) hudLabel.textContent = labels[idx] || '';
+        if (hudCount) hudCount.textContent = '0' + (idx + 1) + ' / 04';
+      }
+
+      chapterCards.forEach((card, i) => {
+        card.addEventListener('click', () => activateChapter(i));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activateChapter(i);
+          }
+        });
+      });
+      chapPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const i = Number(pill.getAttribute('data-jump'));
+          activateChapter(i);
+          if (chapterCards[i]) {
+            chapterCards[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      });
+
+      // 3. Wardrobe Studio Slot & View Controls
+      const slotCopy = {
+        head: '<strong>Head Slot:</strong> Stack a sharp top hat or playful cap right on your pink runner.',
+        face: '<strong>Face Slot:</strong> Equip a classy monocle, sunglasses, or quirky eyewear.',
+        neck: '<strong>Neck Slot:</strong> Finish the outfit with ties, bowties, and collar accessories.',
+        extra: '<strong>Extra Slot:</strong> Add fun bonus flair to make your runner stand out on every sprint.'
+      };
+      const slotKeys = ['head', 'face', 'neck', 'extra'];
+      const slotBtns = document.querySelectorAll('[data-slot]');
+      const slotReadout = document.getElementById('slot-readout');
+
+      function selectSlot(key) {
+        slotBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-slot') === key)));
+        if (slotReadout && slotCopy[key]) slotReadout.innerHTML = slotCopy[key];
+      }
+
+      slotBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectSlot(btn.getAttribute('data-slot')));
+      });
+
+      let shuffleIdx = 0;
+      document.getElementById('shuffle-slot').addEventListener('click', () => {
+        shuffleIdx = (shuffleIdx + 1) % slotKeys.length;
+        selectSlot(slotKeys[shuffleIdx]);
+      });
+
+      document.querySelectorAll('[data-wardrobe-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.getAttribute('data-wardrobe-view');
+          document.querySelectorAll('[data-wardrobe-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          document.getElementById('wardrobe-img-0').classList.toggle('is-active', v === '0');
+          document.getElementById('wardrobe-img-1').classList.toggle('is-active', v === '1');
+        });
+      });
+
+      // 4. Medals / Stats Phone Toggle
+      document.querySelectorAll('[data-medals-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.getAttribute('data-medals-view');
+          document.querySelectorAll('[data-medals-view]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          document.getElementById('medals-img-0').classList.toggle('is-active', v === '0');
+          document.getElementById('medals-img-1').classList.toggle('is-active', v === '1');
+        });
+      });
+
+      // 5. GSAP + ScrollTrigger Motion Engine + Global MOTION ON/OFF Toggle
+      const motionBtn = document.getElementById('motion-toggle');
+      const petalsLayer = document.getElementById('petals-layer');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let motionEnabled = !prefersReduced;
+      let gsapCtx = null;
+      let petalTweens = [];
+
+      function buildPetals() {
+        petalsLayer.innerHTML = '';
+        for (let i = 0; i < 14; i++) {
+          const el = document.createElement('span');
+          el.className = 'petal';
+          el.style.left = (Math.random() * 100) + '%';
+          el.style.top = (-10 - Math.random() * 20) + '%';
+          el.style.width = (10 + Math.random() * 9) + 'px';
+          el.style.height = (7 + Math.random() * 6) + 'px';
+          petalsLayer.appendChild(el);
+        }
+      }
+
+      function initMotion() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        if (gsapCtx) gsapCtx.revert();
+        petalTweens.forEach((t) => t.kill());
+        petalTweens = [];
+
+        if (!motionEnabled) {
+          petalsLayer.style.display = 'none';
+          return;
+        }
+
+        petalsLayer.style.display = 'block';
+        buildPetals();
+
+        gsapCtx = gsap.context(() => {
+          // Hero entrance
+          gsap.from('.hero-copy > *', {
+            y: 22,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power3.out'
+          });
+
+          gsap.from('#hero-phone', {
+            y: 28,
+            opacity: 0,
+            duration: 0.85,
+            ease: 'power3.out'
+          });
+
+          // Gentle float on the app icon badge
+          gsap.to('#hero-icon', {
+            y: -8,
+            rotation: -3,
+            duration: 2.6,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut'
+          });
+
+          // Falling sakura petals
+          document.querySelectorAll('.petal').forEach((petal) => {
+            const tw = gsap.to(petal, {
+              y: window.innerHeight + 160,
+              x: '+=' + (Math.random() * 140 - 70),
+              rotation: 180 + Math.random() * 240,
+              duration: 9 + Math.random() * 10,
+              delay: -Math.random() * 12,
+              repeat: -1,
+              ease: 'none'
+            });
+            petalTweens.push(tw);
+          });
+
+          // Scrollytelling chapter triggers
+          chapterCards.forEach((card, idx) => {
+            ScrollTrigger.create({
+              trigger: card,
+              start: 'top center',
+              end: 'bottom center',
+              onEnter: () => activateChapter(idx),
+              onEnterBack: () => activateChapter(idx)
+            });
+          });
+
+          // Medal progress bar fills on scroll
+          gsap.from('.medal-fill', {
+            scaleX: 0,
+            duration: 0.9,
+            stagger: 0.14,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '#medals',
+              start: 'top 72%',
+              once: true
+            }
+          });
         });
       }
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => setTime(btn.getAttribute('data-set-time')));
+
+      function updateMotionUI() {
+        motionBtn.textContent = motionEnabled ? 'MOTION ON' : 'MOTION OFF';
+        motionBtn.setAttribute('aria-pressed', String(motionEnabled));
+      }
+
+      motionBtn.addEventListener('click', () => {
+        motionEnabled = !motionEnabled;
+        updateMotionUI();
+        initMotion();
       });
-    })();
+
+      updateMotionUI();
+      initMotion();
+    });
   </script>
 </body>
 </html>

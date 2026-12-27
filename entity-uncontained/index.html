@@ -4,57 +4,93 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Entity: Uncontained — Psychological Horror · Lord of Zipties</title>
+  <meta name="theme-color" content="#05070e" />
   <meta name="description" content="A strange call from beyond, with a strange proposal. Keep your wife alive for five minutes and rewind time at your own risk in Entity: Uncontained." />
   <meta property="og:title" content="Entity: Uncontained — 3D Survival Horror" />
-  <meta property="og:description" content="A strange call from beyond, with a strange proposal. Keep your wife alive for five minutes — Windows PC survival horror." />
+  <meta property="og:description" content="Five minutes to keep her alive. Rewind time when things go wrong, and live with what breaks." />
   <meta property="og:image" content="https://knight-ryder.github.io/entity-uncontained/assets/banner.jpg" />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14' stroke='%23d98b3c' stroke-width='3'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%23dc2626'/%3E%3Ctext x='50%25' y='62%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23f1efe8'%3EE%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14' stroke='%23df9040' stroke-width='3'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%23dc2626'/%3E%3Ctext x='50%25' y='62%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='28' fill='%23f1efe8'%3EE%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <style>
     :root {
       --abyss: #05070e;
-      --night: #0a0f1c;
-      --panel: rgba(11, 16, 29, 0.88);
-      --panel-inner: rgba(7, 11, 21, 0.85);
+      --frame: #0a0f1c;
+      --frame-inner: rgba(7, 11, 21, 0.86);
       --border: rgba(148, 177, 214, 0.16);
-      --border-amber: rgba(217, 139, 60, 0.42);
+      --accent: #df9040;
+      --accent-soft: rgba(223, 144, 64, 0.16);
       --ivory: #f1efe8;
       --moon: #9fb3cc;
-      --muted: #7c8fa8;
-      --amber: #df9040;
+      --muted: #7689a3;
       --rec: #dc2626;
+      --loop-glow: rgba(92, 134, 184, 0.22);
+    }
+
+    /* Loop 02: subtle chromatic tension */
+    body[data-loop="2"] {
+      --border: rgba(168, 150, 214, 0.28);
+      --loop-glow: rgba(139, 92, 246, 0.2);
+    }
+
+    /* Loop 03: crimson corruption */
+    body[data-loop="3"] {
+      --border: rgba(220, 38, 38, 0.36);
+      --accent: #ef4444;
+      --accent-soft: rgba(220, 38, 38, 0.16);
+      --loop-glow: rgba(185, 28, 28, 0.28);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+
+    ::selection {
+      background: var(--accent);
+      color: #090604;
+    }
+
+    a, button, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    #loops, #compare, #controls, #itch {
+      scroll-margin-top: 76px;
+    }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--abyss);
-      background-image:
-        radial-gradient(ellipse at 24% 8%, rgba(92, 134, 184, 0.16), transparent 44%),
-        radial-gradient(ellipse at 82% 18%, rgba(72, 108, 158, 0.13), transparent 42%),
-        linear-gradient(180deg, #060911 0%, #090e1a 50%, #04060c 100%);
       color: var(--ivory);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 18px 60px;
-      line-height: 1.65;
+      overflow-x: hidden;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      position: relative;
+      transition: background-color 0.4s ease;
     }
 
-    /* Optional subtle viewfinder scanlines */
+    /* Optional CAM scanlines overlay */
     body.cam-mode::after {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 40;
+      z-index: 45;
       background:
         repeating-linear-gradient(
           0deg,
@@ -63,81 +99,107 @@
           transparent 1px,
           transparent 3px
         ),
-        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.52) 100%);
+        radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.54) 100%);
     }
 
-    .shell {
-      width: 100%;
-      max-width: 920px;
-      position: relative;
-      z-index: 1;
+    /* Brief chromatic flash when pressing R to Rewind */
+    .rewind-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      opacity: 0;
+      background:
+        linear-gradient(90deg, rgba(220, 38, 38, 0.25), rgba(56, 189, 248, 0.22), rgba(220, 38, 38, 0.25));
+      mix-blend-mode: screen;
     }
 
-    /* Top Bar */
-    .topbar {
+    /* Sticky Phone-HUD Topbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 60px;
+      background: rgba(5, 7, 14, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      padding: 0 24px;
+      transition: border-color 0.35s ease;
+    }
+
+    .navbar-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 16px;
     }
 
-    .back-link {
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hub-back {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 15px;
-      border-radius: 10px;
-      background: var(--panel);
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       color: var(--moon);
       text-decoration: none;
-      font-size: 0.84rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
       font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       transition: color 0.15s ease, border-color 0.15s ease;
     }
 
-    .back-link:hover {
+    .hub-back:hover { color: var(--ivory); border-color: rgba(241, 239, 232, 0.35); }
+
+    .brand-word {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
       color: var(--ivory);
-      border-color: rgba(148, 177, 214, 0.36);
+      text-decoration: none;
+      white-space: nowrap;
     }
 
-    .top-right {
+    .hud-telemetry {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .rec-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 13px;
-      border-radius: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--ivory);
+      gap: 14px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.74rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      color: var(--moon);
     }
 
-    .rec-toggle[aria-pressed="true"] {
-      border-color: rgba(220, 38, 38, 0.55);
-      background: rgba(220, 38, 38, 0.12);
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ivory);
     }
 
     .rec-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--rec);
-      box-shadow: 0 0 10px rgba(220, 38, 38, 0.85);
+      box-shadow: 0 0 9px rgba(220, 38, 38, 0.9);
       animation: blink 1.6s ease-in-out infinite;
     }
 
@@ -146,257 +208,620 @@
       50% { opacity: 0.25; }
     }
 
-    .personal-pill {
-      padding: 7px 12px;
-      border-radius: 10px;
-      background: rgba(223, 144, 64, 0.12);
-      border: 1px solid var(--border-amber);
-      color: var(--amber);
+    .loop-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      transition: color 0.3s ease, background 0.3s ease;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cam-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--moon);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .cam-btn[aria-pressed="true"] {
+      color: #fff;
+      border-color: rgba(220, 38, 38, 0.6);
+      background: rgba(220, 38, 38, 0.14);
+    }
+
+    .nav-itch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #140a02;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: filter 0.15s ease, background 0.3s ease;
+    }
+
+    .nav-itch:hover { filter: brightness(1.08); }
+
+    /* Main Page Wrapper — Tight, Moody Rhythm */
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stage-frame {
+      background: var(--frame);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 38px 38px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55), 0 0 40px var(--loop-glow);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    /* Blurred Moonlit Backdrop for Hero & Closing */
+    .frame-moonlit {
+      isolation: isolate;
+      background: #070b14;
+    }
+
+    .frame-moonlit::before {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      background: url('assets/banner.jpg') center / cover no-repeat;
+      filter: blur(16px);
+      transform: scale(1.08);
+      opacity: 0.42;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .frame-moonlit::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(5, 7, 14, 0.9) 0%, rgba(8, 13, 25, 0.72) 55%, rgba(5, 7, 14, 0.82) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .mono-kicker {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    /* Main Panel */
-    .dossier {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
-    }
-
-    /* Full-bleed atmospheric banner */
-    .hero-banner-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #060911;
-      overflow: hidden;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .hero-banner-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .hero-banner-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(5, 7, 14, 0.12) 0%, rgba(5, 7, 14, 0.05) 55%, rgba(11, 16, 29, 0.96) 100%);
-      pointer-events: none;
-    }
-
-    .cam-hud {
-      position: absolute;
-      top: 16px;
-      left: 18px;
-      right: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      letter-spacing: 0.08em;
-      color: rgba(241, 239, 232, 0.82);
-      pointer-events: none;
-    }
-
-    .cam-rec {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(5, 7, 14, 0.65);
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .content {
-      padding: 32px 34px 38px;
-    }
-
-    /* Active Update Disclaimer */
-    .update-notice {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 14px 18px;
-      border-radius: 12px;
-      background: rgba(223, 144, 64, 0.1);
-      border: 1px solid var(--border-amber);
-      margin-bottom: 28px;
-      font-size: 0.9rem;
-      color: #f4d8b8;
-    }
-
-    .update-notice svg {
-      flex-shrink: 0;
-      margin-top: 2px;
-      color: var(--amber);
-    }
-
-    .update-notice strong {
-      color: #fff;
-    }
-
-    /* Intro Split: Premise + Phone Reveal Cover */
-    .intro-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 28px;
-      align-items: center;
-    }
-
-    .kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 8px;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: inline-block;
+      transition: color 0.3s ease;
     }
 
-    h1 {
+    /* Section 1: Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 38px;
+      align-items: center;
+      min-height: 60dvh;
+    }
+
+    .hero-title {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(2rem, 4.5vw, 2.9rem);
+      font-size: clamp(2.6rem, 5.2vw, 4.3rem);
       font-weight: 600;
-      letter-spacing: 0.08em;
-      line-height: 1.1;
+      letter-spacing: 0.09em;
+      line-height: 1.02;
       color: var(--ivory);
     }
 
-    .subtitle {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.92rem;
+    .hero-sub {
+      font-size: 0.96rem;
       font-weight: 600;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.32em;
       text-transform: uppercase;
-      color: var(--amber);
-      margin-top: 4px;
+      color: var(--accent);
+      margin-top: 6px;
       margin-bottom: 18px;
+      transition: color 0.3s ease;
     }
 
-    .story {
+    .hero-lead {
+      font-size: 1.02rem;
       color: var(--moon);
-      font-size: 0.98rem;
-      margin-bottom: 14px;
+      max-width: 500px;
+      margin-bottom: 20px;
     }
 
-    .credits-line {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .update-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(223, 144, 64, 0.1);
+      border: 1px solid rgba(223, 144, 64, 0.38);
+      color: #f3d7b8;
+      font-size: 0.84rem;
       margin-bottom: 22px;
+      max-width: 500px;
     }
 
-    .credits-line strong {
-      color: var(--ivory);
-      font-weight: 600;
-    }
-
-    .cta-row {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
     }
 
-    .btn-itch {
+    .btn-primary {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 12px 22px;
+      gap: 8px;
+      padding: 13px 24px;
       border-radius: 10px;
-      background: var(--amber);
-      color: #160c03;
+      background: var(--accent);
+      color: #160b02;
       text-decoration: none;
       font-weight: 700;
       font-size: 0.9rem;
-      transition: filter 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+      transition: filter 0.15s ease, transform 0.12s ease, background 0.3s ease;
     }
 
-    .btn-itch:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
-    .platform-badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--moon);
-      padding: 9px 13px;
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
+      color: var(--ivory);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .cover-card {
-      border-radius: 14px;
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(241, 239, 232, 0.35); }
+
+    /* Cover Frame with Subtle Corner Brackets */
+    .cover-stage {
+      position: relative;
+      border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #060911;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      background: #05070e;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
     }
 
-    .cover-card img {
+    .cover-stage img {
       width: 100%;
       height: auto;
       display: block;
     }
 
-    .cover-caption {
-      padding: 10px 14px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
+    .cover-hud {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, transparent 0%, rgba(5, 7, 14, 0.9) 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--moon);
     }
 
-    /* Gameplay / Controls Grid */
-    .details-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 32px;
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
+    /* Section 2: GSAP Loop Scrollytelling */
+    .section-intro {
+      max-width: 620px;
+      margin-bottom: 24px;
     }
 
-    .detail-box {
-      background: var(--panel-inner);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-    }
-
-    .detail-box h2 {
+    .section-heading {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.98rem;
+      font-size: clamp(1.75rem, 3.4vw, 2.55rem);
       font-weight: 600;
       letter-spacing: 0.05em;
+      line-height: 1.12;
       color: var(--ivory);
       margin-bottom: 8px;
     }
 
-    .detail-box p {
-      font-size: 0.9rem;
+    .section-sub {
+      font-size: 0.98rem;
       color: var(--moon);
+    }
+
+    .scrolly-grid {
+      display: grid;
+      grid-template-columns: 0.66fr 1.34fr;
+      gap: 34px;
+      align-items: start;
+    }
+
+    .chapters-col {
+      position: relative;
+      padding-left: 22px;
+      border-left: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.35s ease;
+    }
+
+    .chapter-card {
+      position: relative;
+      padding: 20px 22px;
+      border-radius: 14px;
+      background: var(--frame-inner);
+      border: 1px solid var(--border);
+      opacity: 0.42;
+      cursor: pointer;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: opacity 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .chapter-card::before {
+      content: "";
+      position: absolute;
+      left: -32px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--abyss);
+      border: 2px solid var(--muted);
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .chapter-card.is-active {
+      opacity: 1;
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    .chapter-card.is-active::before {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-50%) scale(1.2);
+    }
+
+    .chapter-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .chapter-card h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+      margin-bottom: 6px;
+    }
+
+    .chapter-card p {
+      font-size: 0.92rem;
+      color: var(--moon);
+    }
+
+    /* Sticky 16:9 Widescreen Camera Feed */
+    .sticky-col {
+      position: sticky;
+      top: 82px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .viewport-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--moon);
+    }
+
+    .viewport-status {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .monitor-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #04060c;
+      cursor: zoom-in;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    /* Chromatic edge aura on Loop 02 */
+    body[data-loop="2"] .monitor-frame {
+      box-shadow: -3px 0 18px rgba(56, 189, 248, 0.22), 3px 0 18px rgba(239, 68, 68, 0.22), 0 22px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Crimson glow on Loop 03 */
+    body[data-loop="3"] .monitor-frame {
+      box-shadow: 0 0 32px rgba(220, 38, 38, 0.3), 0 22px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .feed-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .feed-slide.is-active {
+      opacity: 1;
+    }
+
+    .expand-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 4;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(5, 7, 14, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--moon);
+      pointer-events: none;
+    }
+
+    .loop-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .loop-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--frame-inner);
+      border: 1px solid var(--border);
+      color: var(--moon);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .loop-pill[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ivory);
+    }
+
+    /* START: LOOP COMPARE SLIDER (self-contained, easy to remove) */
+    .compare-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .compare-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .compare-mode-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--frame-inner);
+      border: 1px solid var(--border);
+      color: var(--moon);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .compare-mode-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ivory);
+    }
+
+    .compare-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #04060c;
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+    }
+
+    .compare-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+
+    .compare-after {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(241, 239, 232, 0.85);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      transform: translateX(-1px);
+      z-index: 5;
+    }
+
+    .compare-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(7, 11, 21, 0.92);
+      border: 2px solid var(--ivory);
+      color: var(--ivory);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .compare-tag {
+      position: absolute;
+      top: 14px;
+      z-index: 4;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: rgba(5, 7, 14, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+
+    .compare-tag.left { left: 14px; color: var(--moon); }
+    .compare-tag.right { right: 14px; color: #f87171; border-color: rgba(220, 38, 38, 0.4); }
+
+    .compare-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      margin: 0;
+      cursor: ew-resize;
+      z-index: 7;
+    }
+    /* END: LOOP COMPARE SLIDER */
+
+    /* Section 3: Controls + Interactive [R] Rewind Console */
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .dossier-panel {
+      background: var(--frame-inner);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .dossier-panel h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.18rem;
+      letter-spacing: 0.05em;
+      color: var(--ivory);
+      margin-bottom: 10px;
     }
 
     .keys-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 0.88rem;
+      gap: 10px;
+      font-size: 0.92rem;
       color: var(--moon);
     }
 
@@ -404,112 +829,135 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 177, 214, 0.1);
     }
+
+    .keys-list li:last-child { border-bottom: none; padding-bottom: 0; }
 
     kbd {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.76rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ivory);
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(148, 177, 214, 0.28);
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
     }
 
-    /* Screenshots Placeholder Section (Ready for in-game shots) */
-    .screenshots-section {
-      margin-top: 32px;
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
+    .credits-note {
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
-    .section-head {
+    .credits-note strong { color: var(--ivory); }
+
+    .rewind-box {
       display: flex;
-      align-items: baseline;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 16px;
     }
 
-    .section-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 1.05rem;
-      letter-spacing: 0.06em;
-      color: var(--ivory);
+    .rewind-box p {
+      font-size: 0.94rem;
+      color: var(--moon);
     }
 
-    .section-note {
+    .rewind-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(220, 38, 38, 0.5);
+      color: #fecaca;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .rewind-btn:hover {
+      background: rgba(220, 38, 38, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .rewind-counter {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.74rem;
       color: var(--muted);
     }
 
-    .shots-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+    /* Section 4: Closing CTA + Footer */
+    .closing-frame {
+      text-align: center;
+      padding: 46px 32px;
     }
 
-    .shot-card {
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #060911;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    .closing-frame h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
     }
 
-    .shot-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-amber);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    .closing-frame p {
+      color: var(--moon);
+      max-width: 520px;
+      margin: 0 auto 24px;
+      font-size: 0.96rem;
     }
 
-    .shot-card img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      display: block;
-    }
-
-    .shot-meta {
-      padding: 9px 13px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
+    .footer-bar {
+      padding: 12px 8px 0;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
 
-    .shot-loop-warn {
-      color: #f87171;
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
     }
 
-    /* Lightbox modal */
+    .footer-bar a {
+      color: var(--moon);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(148, 177, 214, 0.28);
+    }
+
+    .footer-bar a:hover { color: var(--ivory); border-bottom-color: var(--accent); }
+
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
-      z-index: 60;
-      background: rgba(3, 5, 10, 0.92);
+      z-index: 70;
+      background: rgba(3, 5, 10, 0.94);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 24px;
       backdrop-filter: blur(8px);
+      overscroll-behavior: contain;
     }
 
-    .lightbox.open {
-      display: flex;
-    }
+    .lightbox.open { display: flex; }
 
     .lightbox-inner {
-      max-width: 1040px;
+      max-width: 1080px;
       width: 100%;
-      position: relative;
     }
 
     .lightbox-inner img {
@@ -519,7 +967,6 @@
       border-radius: 12px;
       border: 1px solid var(--border);
       display: block;
-      margin: 0 auto;
     }
 
     .lightbox-bar {
@@ -537,211 +984,245 @@
       border: 1px solid var(--border);
       color: var(--ivory);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       padding: 6px 12px;
       border-radius: 8px;
       cursor: pointer;
     }
 
-    .lightbox-close:hover {
-      border-color: var(--border-amber);
-    }
-
-    @media (max-width: 640px) {
-      .shots-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    footer {
-      margin-top: 28px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.8;
-    }
-
-    footer a {
+    /* Global Motion Toggle */
+    .motion-toggle {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 60;
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(10, 15, 28, 0.92);
+      border: 1px solid var(--border);
       color: var(--moon);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(148, 177, 214, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
     }
 
-    footer a:hover {
-      color: var(--ivory);
-      border-bottom-color: var(--amber);
+    @media (max-width: 960px) {
+      .hud-telemetry { display: none; }
+      .hero-grid, .scrolly-grid, .dossier-grid { grid-template-columns: 1fr; }
+      .sticky-col { position: static; order: -1; }
+      .chapters-col { padding-left: 0; border-left: none; }
+      .chapter-card { opacity: 1; min-height: auto; }
+      .chapter-card::before { display: none; }
+      .stage-frame { padding: 28px 20px; border-radius: 20px; }
     }
 
-    .footer-links {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 4px;
-    }
-
-    @media (max-width: 760px) {
-      .intro-grid {
-        grid-template-columns: 1fr;
-      }
-      .content {
-        padding: 24px 20px 28px;
-      }
+    @media (max-width: 560px) {
+      .navbar { padding: 0 14px; }
+      .nav-itch { display: none; }
+      .page-wrap { padding: 14px 12px 72px; gap: 14px; }
+      .btn-primary, .btn-ghost { width: 100%; justify-content: center; }
     }
   </style>
 </head>
-<body>
-  <div class="shell">
-    <nav class="topbar" aria-label="Page navigation">
-      <a class="back-link" href="../">
-        ← Lord of Zipties
-      </a>
-      <div class="top-right">
-        <button class="rec-toggle" type="button" id="cam-toggle" aria-pressed="false">
-          <span class="rec-dot" aria-hidden="true"></span>
-          CAM OVERLAY
-        </button>
-        <span class="personal-pill">Personal · Desktop</span>
-      </div>
-    </nav>
+<body data-loop="1">
+  <div class="rewind-flash" id="rewind-flash" aria-hidden="true"></div>
 
-    <main class="dossier">
-      <div class="hero-banner-wrap">
-        <img src="assets/banner.jpg" alt="Entity: Uncontained moonlit apartment banner" />
-        <div class="hero-banner-overlay"></div>
-        <div class="cam-hud" aria-hidden="true">
-          <span class="cam-rec"><span class="rec-dot"></span> REC</span>
-          <span>11:55 PM</span>
+  <!-- Sticky Phone-HUD Navbar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <a class="hub-back" href="../">← Hub</a>
+        <a class="brand-word" href="#top">ENTITY</a>
+      </div>
+
+      <div class="hud-telemetry" aria-live="polite">
+        <span class="rec-badge"><span class="rec-dot" aria-hidden="true"></span>REC 11:55</span>
+        <span>RUNES 3/3</span>
+        <span class="loop-badge" id="nav-loop-badge">LOOP 01</span>
+      </div>
+
+      <div class="nav-right">
+        <button class="cam-btn" type="button" id="cam-toggle" aria-pressed="false">CAM OVERLAY</button>
+        <a class="nav-itch" href="https://lonely-ryder.itch.io/entity-uncontained" target="_blank" rel="noopener">itch.io ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap" id="top">
+    <!-- SECTION 1: BLURRED MOONLIT HERO -->
+    <section class="stage-frame frame-moonlit hero-grid">
+      <div class="hero-copy">
+        <h1 class="hero-title">ENTITY</h1>
+        <div class="hero-sub">Uncontained</div>
+        <p class="hero-lead">
+          Five minutes. Three anchors. Keep her alive.
+        </p>
+
+        <div class="update-strip" role="note">
+          <span><strong>Updating:</strong> Full overhaul in progress. The current itch.io build is an earlier version.</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="https://lonely-ryder.itch.io/entity-uncontained" target="_blank" rel="noopener">
+            View on itch.io ↗
+          </a>
+          <a class="btn-ghost" href="#loops">
+            Inspect the Loops ↓
+          </a>
         </div>
       </div>
 
-      <div class="content">
-        <!-- Explicit Update Disclaimer -->
-        <div class="update-notice" role="note">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="8" x2="12" y2="12"></line>
-            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-          </svg>
-          <div>
-            <strong>Active Development Notice:</strong> The itch.io page and build for <em>Entity: Uncontained</em> are currently being updated as we expand the post-Game Jam version with new hazards and polish.
-          </div>
+      <figure class="cover-stage" id="hero-cover">
+        <img src="assets/cover.jpg" alt="Entity: Uncontained cover showing a shadowy figure visible only through a smartphone camera" fetchpriority="high" />
+        <figcaption class="cover-hud">
+          <span>CAMERA FEED // 11:55</span>
+          <span>POST-JAM EDITION</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 2: GSAP SCROLLYTELLING — VISUAL-FIRST, SPARSE HORROR BEATS -->
+    <section class="stage-frame" id="loops">
+      <div class="scrolly-grid">
+        <div class="chapters-col">
+          <article class="chapter-card is-active" data-chapter="0" role="button" tabindex="0">
+            <span class="chapter-code">01 // THE LENS</span>
+            <h3>Your phone sees what you don't.</h3>
+            <p>Use it to your advantage.</p>
+          </article>
+
+          <article class="chapter-card" data-chapter="1" role="button" tabindex="0">
+            <span class="chapter-code">02 // THE ANCHORS</span>
+            <h3>Something is trying to get in.</h3>
+            <p>Find and break the anchors before the doorway opens.</p>
+          </article>
+
+          <article class="chapter-card" data-chapter="2" role="button" tabindex="0">
+            <span class="chapter-code">03 // PROTECT HER</span>
+            <h3>She is at the center of it all.</h3>
+            <p>She doesn't know what's happening. Protect her at all costs.</p>
+          </article>
+
+          <article class="chapter-card" data-chapter="3" role="button" tabindex="0">
+            <span class="chapter-code">04 // THE CALLER</span>
+            <h3>If you fail, go back.</h3>
+            <p>The caller is on your side — but your mind can only endure it a few times.</p>
+          </article>
         </div>
 
-        <section class="intro-grid">
+        <div class="sticky-col">
+          <div class="viewport-hud">
+            <span id="feed-label">LOOP 01 // 11:55</span>
+            <span class="viewport-status" id="feed-status">SANITY INTACT</span>
+          </div>
+
+          <div class="monitor-frame" id="monitor-frame" role="button" tabindex="0" aria-label="Expand current screenshot">
+            <img class="feed-slide is-active" data-slide="0" src="assets/shot-1.jpg" alt="Entity: Uncontained Loop 01 wall clock and phone HUD at 11:55" loading="lazy" />
+            <img class="feed-slide" data-slide="1" src="assets/shot-2.jpg" alt="Entity: Uncontained dark moonlit apartment hallway" loading="lazy" />
+            <img class="feed-slide" data-slide="2" src="assets/shot-3.jpg" alt="Entity: Uncontained Loop 02 bedroom with distortion" loading="lazy" />
+            <img class="feed-slide" data-slide="3" src="assets/shot-4.jpg" alt="Entity: Uncontained Loop 03 crimson corruption" loading="lazy" />
+            <span class="expand-hint">EXPAND</span>
+          </div>
+
+          <div class="loop-pills" role="group" aria-label="Jump to loop capture">
+            <button class="loop-pill" type="button" data-jump="0" aria-pressed="true">01</button>
+            <button class="loop-pill" type="button" data-jump="1" aria-pressed="false">02</button>
+            <button class="loop-pill" type="button" data-jump="2" aria-pressed="false">03</button>
+            <button class="loop-pill" type="button" data-jump="3" aria-pressed="false">04</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- START: LOOP COMPARE SLIDER (self-contained, easy to remove) -->
+    <section class="stage-frame" id="compare" aria-label="Loop 01 versus Loop 03 comparison">
+      <div class="compare-head">
+        <div>
+          <h2 class="section-heading">Same room. Different loop.</h2>
+        </div>
+        <div class="compare-controls" role="group" aria-label="Select comparison loop">
+          <button class="compare-mode-btn" type="button" data-compare-target="2" aria-pressed="false">Loop 01 ↔ Loop 02</button>
+          <button class="compare-mode-btn" type="button" data-compare-target="3" aria-pressed="true">Loop 01 ↔ Loop 03</button>
+          <span class="compare-hint">DRAG ◀ ▶</span>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="compare-stage">
+        <img class="compare-img" src="assets/loop-1.jpg" alt="Loop 01 living room with straight wall painting and warm light" loading="lazy" />
+        <img class="compare-img compare-after" id="compare-after" src="assets/loop-3.jpg" alt="Loop 03 living room bathed in crimson corruption and wall cracks" loading="lazy" />
+        <span class="compare-tag left">LOOP 01</span>
+        <span class="compare-tag right" id="compare-right-tag">LOOP 03</span>
+        <div class="compare-divider" id="compare-divider" aria-hidden="true"></div>
+        <div class="compare-knob" id="compare-knob" aria-hidden="true">◀ ▶</div>
+        <input
+          class="compare-range"
+          id="compare-range"
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          aria-label="Compare Loop 01 and Loop 03"
+        />
+      </div>
+    </section>
+    <!-- END: LOOP COMPARE SLIDER -->
+
+    <!-- SECTION 3: CONTROLS & INTERACTIVE REWIND CONSOLE -->
+    <section class="stage-frame" id="controls">
+      <div class="dossier-grid">
+        <div class="dossier-panel">
           <div>
-            <div class="kicker">3D Singleplayer Survival Horror</div>
-            <h1>ENTITY</h1>
-            <div class="subtitle">Uncontained</div>
-
-            <p class="story">
-              A strange call from beyond offers you a way to rewind time and prevent the "accident" that took your wife. Keep her alive for <strong>five minutes</strong> while an unseen presence turns the apartment against her — and think twice before rewinding too many times.
-            </p>
-
-            <p class="credits-line">
-              Created by <strong>Lonely_RydeR</strong> &amp; <strong>Mage-Enjoyer</strong> · Post-Game Jam Edition
-            </p>
-
-            <div class="cta-row">
-              <a
-                class="btn-itch"
-                href="https://lonely-ryder.itch.io/entity-uncontained"
-                target="_blank"
-                rel="noopener"
-              >
-                View on itch.io ↗
-              </a>
-              <span class="platform-badge">Windows PC · Updating</span>
-            </div>
-          </div>
-
-          <figure class="cover-card">
-            <img src="assets/cover.jpg" alt="Entity: Uncontained cover showing a shadowy figure only visible through a smartphone camera" />
-            <figcaption class="cover-caption">
-              <span>CAMERA FEED // 11:55</span>
-              <span>CONTAINMENT BREACH</span>
-            </figcaption>
-          </figure>
-        </section>
-
-        <section class="details-grid" aria-label="Gameplay overview and controls">
-          <div class="detail-box">
-            <h2>Five Minutes</h2>
-            <p>
-              The caller needs five minutes to set things right. Patrol the apartment, clear water puddles, and remove sharp objects before the entity uses them against your wife.
-            </p>
-          </div>
-
-          <div class="detail-box">
-            <h2>Rewind at a Cost</h2>
-            <p>
-              If something goes wrong, you can reverse time to try again — but pushing back the clock too often leaves irreparable damage on you.
-            </p>
-          </div>
-
-          <div class="detail-box">
-            <h2>Controls</h2>
+            <h3>Controls</h3>
             <ul class="keys-list">
               <li><span>Move</span> <kbd>W A S D</kbd></li>
-              <li><span>Look Around</span> <kbd>Mouse</kbd></li>
-              <li><span>Reverse Time</span> <kbd>R</kbd></li>
+              <li><span>Look</span> <kbd>Mouse</kbd></li>
+              <li><span>Rewind</span> <kbd>R</kbd></li>
             </ul>
           </div>
-        </section>
+          <p class="credits-note">
+            By <strong>Lonely_RydeR</strong> &amp; <strong>Mage-Enjoyer</strong> · Windows PC
+          </p>
+        </div>
 
-        <section class="screenshots-section" id="screenshots" aria-label="In-game screenshots">
-          <div class="section-head">
-            <h2 class="section-title">In-Game Screenshots</h2>
-            <span class="section-note">Non-spoiler preview · Click any shot to expand</span>
+        <div class="dossier-panel rewind-box">
+          <div>
+            <h3>Reverse Time</h3>
+            <p>Press <kbd>R</kbd> anytime to reset the loop.</p>
           </div>
-          <div class="shots-grid">
-            <figure class="shot-card" data-shot="assets/shot-1.jpg" data-caption="LOOP 01 // 11:55 — Before the breach">
-              <img src="assets/shot-1.jpg" alt="Entity: Uncontained Loop 01 wall clock and phone HUD showing 11:55 and 3/3 runes" loading="lazy" />
-              <figcaption class="shot-meta">
-                <span>LOOP 01 // 11:55</span>
-                <span>RUNES 3/3</span>
-              </figcaption>
-            </figure>
-
-            <figure class="shot-card" data-shot="assets/shot-2.jpg" data-caption="LOOP 01 // Moonlit apartment hallway">
-              <img src="assets/shot-2.jpg" alt="Entity: Uncontained dark moonlit apartment hallway with phone HUD" loading="lazy" />
-              <figcaption class="shot-meta">
-                <span>LOOP 01 // HALLWAY</span>
-                <span>11:55 PM</span>
-              </figcaption>
-            </figure>
-
-            <figure class="shot-card" data-shot="assets/shot-3.jpg" data-caption="LOOP 02 // Reality distortion begins">
-              <img src="assets/shot-3.jpg" alt="Entity: Uncontained Loop 02 bedroom with chromatic aberration distortion" loading="lazy" />
-              <figcaption class="shot-meta">
-                <span>LOOP 02 // DISTORTION</span>
-                <span>SEALS LEFT</span>
-              </figcaption>
-            </figure>
-
-            <figure class="shot-card" data-shot="assets/shot-4.jpg" data-caption="LOOP 03 // Crimson corruption">
-              <img src="assets/shot-4.jpg" alt="Entity: Uncontained Loop 03 room bathed in red light with creeping wall distortion" loading="lazy" />
-              <figcaption class="shot-meta">
-                <span class="shot-loop-warn">LOOP 03 // CORRUPTION</span>
-                <span class="shot-loop-warn">SIGNAL UNSTABLE</span>
-              </figcaption>
-            </figure>
+          <div>
+            <button class="rewind-btn" type="button" id="rewind-btn">
+              ↺ PRESS [R] TO REWIND
+            </button>
           </div>
-        </section>
+          <div class="rewind-counter" id="rewind-counter">Loops reset: 0</div>
+        </div>
       </div>
-    </main>
+    </section>
 
-    <footer>
-      <div><strong>Lord of Zipties</strong> · Personal Desktop Project</div>
+    <!-- SECTION 4: CLOSING BANNER -->
+    <section class="stage-frame frame-moonlit closing-frame" id="itch">
+      <h2>Will you answer?</h2>
+      <p>Updated build coming to itch.io.</p>
+      <a class="btn-primary" href="https://lonely-ryder.itch.io/entity-uncontained" target="_blank" rel="noopener">
+        Follow on itch.io ↗
+      </a>
+    </section>
+
+    <footer class="footer-bar">
+      <span><strong>Lord of Zipties</strong> · Personal Desktop Project</span>
       <div class="footer-links">
-        <a href="../">All Games</a>
-        <a href="https://lonely-ryder.itch.io/entity-uncontained" target="_blank" rel="noopener">itch.io</a>
+        <a href="../">← All Games</a>
+        <a href="#top">Back to top ↑</a>
         <a href="/app-ads.txt">app-ads.txt</a>
       </div>
     </footer>
-  </div>
+  </main>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size screenshot">
     <div class="lightbox-inner">
       <img id="lightbox-img" src="" alt="" />
       <div class="lightbox-bar">
@@ -751,45 +1232,209 @@
     </div>
   </div>
 
+  <button class="motion-toggle" type="button" id="motion-toggle" aria-pressed="true">MOTION ON</button>
+
   <script>
-    (function () {
-      const btn = document.getElementById('cam-toggle');
-      if (btn) {
-        btn.addEventListener('click', () => {
-          const active = document.body.classList.toggle('cam-mode');
-          btn.setAttribute('aria-pressed', String(active));
-        });
+    window.addEventListener('DOMContentLoaded', function () {
+      const chapters = Array.from(document.querySelectorAll('.chapter-card'));
+      const slides = Array.from(document.querySelectorAll('.feed-slide'));
+      const pills = Array.from(document.querySelectorAll('[data-jump]'));
+      const navLoopBadge = document.getElementById('nav-loop-badge');
+      const feedLabel = document.getElementById('feed-label');
+      const feedStatus = document.getElementById('feed-status');
+      const monitorFrame = document.getElementById('monitor-frame');
+      const rewindFlash = document.getElementById('rewind-flash');
+      const rewindCounter = document.getElementById('rewind-counter');
+
+      const meta = [
+        { loop: '1', badge: 'LOOP 01', label: '01 // 11:55', status: 'LOOP 01', src: 'assets/shot-1.jpg' },
+        { loop: '1', badge: 'LOOP 01', label: '02 // HALLWAY', status: 'LOOP 01', src: 'assets/shot-2.jpg' },
+        { loop: '2', badge: 'LOOP 02', label: '03 // DISTORTION', status: 'LOOP 02', src: 'assets/shot-3.jpg' },
+        { loop: '3', badge: 'LOOP 03', label: '04 // CORRUPTION', status: 'LOOP 03', src: 'assets/shot-4.jpg' }
+      ];
+
+      let activeIdx = 0;
+      let rewinds = 0;
+
+      function setChapter(idx) {
+        activeIdx = idx;
+        const info = meta[idx] || meta[0];
+        document.body.setAttribute('data-loop', info.loop);
+        chapters.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+        pills.forEach((p, i) => p.setAttribute('aria-pressed', String(i === idx)));
+        if (navLoopBadge) navLoopBadge.textContent = info.badge;
+        if (feedLabel) feedLabel.textContent = info.label;
+        if (feedStatus) feedStatus.textContent = info.status;
       }
 
+      chapters.forEach((card, i) => {
+        card.addEventListener('click', () => setChapter(i));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setChapter(i);
+          }
+        });
+      });
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const idx = Number(pill.getAttribute('data-jump'));
+          setChapter(idx);
+          if (chapters[idx]) chapters[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+
+      // CAM scanlines toggle
+      const camBtn = document.getElementById('cam-toggle');
+      camBtn.addEventListener('click', () => {
+        const on = document.body.classList.toggle('cam-mode');
+        camBtn.setAttribute('aria-pressed', String(on));
+      });
+
+      // Lightbox on clicking the sticky monitor
       const lightbox = document.getElementById('lightbox');
       const lbImg = document.getElementById('lightbox-img');
       const lbCap = document.getElementById('lightbox-caption');
-      const lbClose = document.getElementById('lightbox-close');
+
+      function openLightbox() {
+        const info = meta[activeIdx] || meta[0];
+        lbImg.src = info.src;
+        lbImg.alt = info.label;
+        lbCap.textContent = info.label + ' — ' + info.status;
+        lightbox.classList.add('open');
+        const closeBtn = document.getElementById('lightbox-close');
+        if (closeBtn) closeBtn.focus();
+      }
 
       function closeLightbox() {
         lightbox.classList.remove('open');
         lbImg.src = '';
+        if (monitorFrame) monitorFrame.focus();
       }
 
-      document.querySelectorAll('.shot-card').forEach((card) => {
-        card.addEventListener('click', () => {
-          lbImg.src = card.getAttribute('data-shot');
-          lbImg.alt = card.querySelector('img')?.alt || '';
-          lbCap.textContent = card.getAttribute('data-caption') || '';
-          lightbox.classList.add('open');
-        });
+      monitorFrame.addEventListener('click', openLightbox);
+      monitorFrame.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(); }
       });
+      document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
 
-      if (lbClose) lbClose.addEventListener('click', closeLightbox);
-      if (lightbox) {
-        lightbox.addEventListener('click', (e) => {
-          if (e.target === lightbox) closeLightbox();
-        });
+      // Interactive Rewind ([R] key or button)
+      function triggerRewind() {
+        rewinds += 1;
+        if (rewindCounter) {
+          rewindCounter.textContent = 'Rewinds triggered this session: ' + rewinds;
+        }
+        if (motionEnabled && window.gsap) {
+          gsap.fromTo(rewindFlash, { opacity: 0.9 }, { opacity: 0, duration: 0.45, ease: 'power2.out' });
+        }
+        setChapter(0);
+        document.getElementById('loops').scrollIntoView({ behavior: motionEnabled ? 'smooth' : 'auto', block: 'start' });
       }
+
+      document.getElementById('rewind-btn').addEventListener('click', triggerRewind);
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+          closeLightbox();
+          return;
+        }
+        if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey && !lightbox.classList.contains('open')) {
+          triggerRewind();
+        }
       });
-    })();
+
+      // START: LOOP COMPARE SLIDER (self-contained)
+      const compareRange = document.getElementById('compare-range');
+      const compareAfter = document.getElementById('compare-after');
+      const compareDivider = document.getElementById('compare-divider');
+      const compareKnob = document.getElementById('compare-knob');
+      const compareRightTag = document.getElementById('compare-right-tag');
+      const compareModeBtns = document.querySelectorAll('[data-compare-target]');
+
+      function updateCompare(val) {
+        const pct = Math.max(0, Math.min(100, Number(val)));
+        if (compareAfter) compareAfter.style.clipPath = 'inset(0 0 0 ' + pct + '%)';
+        if (compareDivider) compareDivider.style.left = pct + '%';
+        if (compareKnob) compareKnob.style.left = pct + '%';
+      }
+
+      if (compareRange) {
+        compareRange.addEventListener('input', (e) => updateCompare(e.target.value));
+        updateCompare(compareRange.value);
+      }
+
+      compareModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-compare-target');
+          compareModeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          if (compareAfter) {
+            compareAfter.src = target === '2' ? 'assets/loop-2.jpg' : 'assets/loop-3.jpg';
+            compareAfter.alt = target === '2'
+              ? 'Loop 02 living room with tilted painting and chromatic distortion'
+              : 'Loop 03 living room bathed in crimson corruption and wall cracks';
+          }
+          if (compareRightTag) {
+            compareRightTag.textContent = target === '2' ? 'LOOP 02' : 'LOOP 03';
+          }
+        });
+      });
+      // END: LOOP COMPARE SLIDER
+
+      // GSAP + ScrollTrigger Motion Engine
+      const motionBtn = document.getElementById('motion-toggle');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let motionEnabled = !prefersReduced;
+      let gsapCtx = null;
+
+      function initMotion() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+        if (gsapCtx) gsapCtx.revert();
+        if (!motionEnabled) return;
+
+        gsapCtx = gsap.context(() => {
+          gsap.from('.hero-copy > *', {
+            y: 20,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.08,
+            ease: 'power3.out'
+          });
+
+          gsap.from('#hero-cover', {
+            y: 24,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out'
+          });
+
+          chapters.forEach((card, idx) => {
+            ScrollTrigger.create({
+              trigger: card,
+              start: 'top center',
+              end: 'bottom center',
+              onEnter: () => setChapter(idx),
+              onEnterBack: () => setChapter(idx)
+            });
+          });
+        });
+      }
+
+      function updateMotionUI() {
+        motionBtn.textContent = motionEnabled ? 'MOTION ON' : 'MOTION OFF';
+        motionBtn.setAttribute('aria-pressed', String(motionEnabled));
+      }
+
+      motionBtn.addEventListener('click', () => {
+        motionEnabled = !motionEnabled;
+        updateMotionUI();
+        initMotion();
+      });
+
+      updateMotionUI();
+      initMotion();
+    });
   </script>
 </body>
 </html>
