@@ -1011,19 +1011,36 @@
 
     @media (max-width: 960px) {
       .hud-telemetry { display: none; }
-      .hero-grid, .scrolly-grid, .dossier-grid { grid-template-columns: 1fr; }
+      .hero-grid, .scrolly-grid, .dossier-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .hero-grid { min-height: auto; }
       .sticky-col { position: static; order: -1; }
       .chapters-col { padding-left: 0; border-left: none; }
-      .chapter-card { opacity: 1; min-height: auto; }
+      .chapter-card { opacity: 1; min-height: auto; padding: 18px 18px; }
       .chapter-card::before { display: none; }
-      .stage-frame { padding: 28px 20px; border-radius: 20px; }
+      .stage-frame { padding: 26px 18px; border-radius: 20px; }
     }
 
     @media (max-width: 560px) {
-      .navbar { padding: 0 14px; }
+      .navbar { height: auto; min-height: 54px; padding: 10px 14px; }
       .nav-itch { display: none; }
-      .page-wrap { padding: 14px 12px 72px; gap: 14px; }
-      .btn-primary, .btn-ghost { width: 100%; justify-content: center; }
+      .page-wrap { padding: 14px 12px 82px; gap: 14px; }
+      .stage-frame { padding: 22px 16px; border-radius: 18px; }
+      .hero-sub { letter-spacing: 0.22em; font-size: 0.84rem; }
+      .btn-primary, .btn-ghost, .rewind-btn { width: 100%; justify-content: center; }
+      .dossier-panel { padding: 20px 18px; }
+      .compare-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .compare-controls { width: 100%; }
+      .compare-mode-btn { flex: 1 1 auto; text-align: center; }
+      .compare-tag { top: 8px; padding: 4px 8px; font-size: 0.64rem; }
+      .compare-tag.left { left: 8px; }
+      .compare-tag.right { right: 8px; }
+      .compare-knob { width: 38px; height: 38px; font-size: 0.64rem; }
+      .closing-frame { padding: 34px 18px; }
+      .footer-bar { flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 18px; }
+      .motion-toggle { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 0.66rem; padding: 6px 11px; }
     }
   </style>
 </head>

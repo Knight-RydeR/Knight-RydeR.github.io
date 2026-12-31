@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bride of Karsaz — Horror · Lord of Zipties</title>
+  <meta name="theme-color" content="#060406" />
+  <meta name="description" content="Bride of Karsaz — a rain-soaked desktop horror game by Lord of Zipties, currently undergoing a full post-Game Jam revamp. Playable demo in the making." />
+  <meta property="og:title" content="Bride of Karsaz — Desktop Horror" />
+  <meta property="og:description" content="A crashed car, pouring rain, and a legend on Karsaz Road. Full post-Game Jam revamp — demo in the making." />
+  <meta property="og:image" content="https://knight-ryder.github.io/bride-of-karsaz/assets/banner.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080406' stroke='%23dc2626' stroke-width='3'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='30' fill='%23f3efe8'%3EB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <style>
+    :root {
+      --asphalt: #060406;
+      --frame: #0d090b;
+      --frame-inner: rgba(8, 5, 7, 0.86);
+      --border: rgba(220, 38, 38, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.11);
+      --crimson: #e12d39;
+      --crimson-soft: rgba(225, 45, 57, 0.14);
+      --curb: #eab308;
+      --ivory: #f3efe8;
+      --mist: #b6a8ad;
+      --muted: #84747a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+
+    ::selection {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    a, button, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--crimson);
+      outline-offset: 3px;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    #revamp {
+      scroll-margin-top: 76px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--asphalt);
+      color: var(--ivory);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Falling Rain Canvas */
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.45;
+    }
+
+    /* Sticky Topbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 60px;
+      background: rgba(6, 4, 6, 0.9);
+      border-bottom: 1px solid var(--border-soft);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .navbar-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hub-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      color: var(--mist);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hub-back:hover { color: var(--ivory); border-color: rgba(243, 239, 232, 0.35); }
+
+    .brand-word {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-itch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 8px;
+      background: var(--crimson);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: filter 0.15s ease;
+    }
+
+    .nav-itch:hover { filter: brightness(1.1); }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      color: var(--ivory);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(243, 239, 232, 0.35); }
+
+    .credits-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .credits-line strong { color: var(--ivory); }
+
+    .status-tag {
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--crimson-soft);
+      border: 1px solid var(--border);
+      color: #fca5a5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Main Layout */
+    .page-wrap {
+      position: relative;
+      z-index: 3;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stage-frame {
+      background: var(--frame);
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+      padding: 38px 38px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .frame-rain {
+      isolation: isolate;
+      background: #080406;
+      border-color: var(--border);
+    }
+
+    .frame-rain::before {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      background: url('assets/banner.jpg') center / cover no-repeat;
+      filter: blur(18px);
+      transform: scale(1.08);
+      opacity: 0.36;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .frame-rain::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(6, 4, 6, 0.92) 0%, rgba(16, 7, 10, 0.72) 55%, rgba(6, 4, 6, 0.84) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Section 1: Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 38px;
+      align-items: center;
+      min-height: 60dvh;
+    }
+
+    .hero-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(2.8rem, 5.4vw, 4.6rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 1.02;
+      color: var(--ivory);
+    }
+
+    .hero-sub {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+
+    .hero-lead {
+      font-size: 1.04rem;
+      color: var(--mist);
+      max-width: 460px;
+      margin-bottom: 22px;
+    }
+
+    .demo-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--crimson-soft);
+      border: 1px solid var(--border);
+      color: #f6d5d8;
+      font-size: 0.85rem;
+      margin-bottom: 24px;
+      max-width: 460px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .meta-item strong {
+      display: block;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--ivory);
+    }
+
+    .meta-item span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Artwork Stage */
+    .art-stage {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #040304;
+      cursor: zoom-in;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72), 0 0 34px rgba(225, 45, 57, 0.14);
+      transition: border-color 0.2s ease;
+    }
+
+    .art-stage:hover { border-color: rgba(225, 45, 57, 0.55); }
+
+    .art-stage img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+
+    .expand-pill {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(6, 4, 6, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--mist);
+      pointer-events: none;
+    }
+
+    /* Section 2: Compact Revamp Dossier */
+    .revamp-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--frame-inner);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .panel h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+
+    .panel p {
+      font-size: 0.95rem;
+      color: var(--mist);
+    }
+
+    .beats-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .beats-list li {
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .beats-list li:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .beat-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1rem;
+      color: var(--ivory);
+      margin-bottom: 3px;
+    }
+
+    .beat-line {
+      font-size: 0.9rem;
+      color: var(--mist);
+    }
+
+    .curb-stripe {
+      height: 4px;
+      width: 72px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--curb) 0 12px,
+        #1a1718 12px 24px
+      );
+      opacity: 0.7;
+    }
+
+    /* Karsaz Asylum Environment Showcase (1+2 asymmetric editorial grid) */
+    .asylum-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .asylum-head h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--ivory);
+    }
+
+    .asylum-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .asylum-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .asylum-shot {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      background: #040304;
+      cursor: zoom-in;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .asylum-shot:hover {
+      border-color: rgba(225, 45, 57, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .asylum-shot.wide {
+      grid-column: span 2;
+    }
+
+    .asylum-shot img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+
+    .asylum-shot.wide img {
+      aspect-ratio: 21 / 9;
+    }
+
+    .asylum-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 24px 16px 12px;
+      background: linear-gradient(180deg, transparent 0%, rgba(4, 2, 4, 0.88) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mist);
+      pointer-events: none;
+    }
+
+    @media (max-width: 720px) {
+      .asylum-grid { grid-template-columns: 1fr; }
+      .asylum-shot.wide { grid-column: span 1; }
+      .asylum-shot.wide img { aspect-ratio: 16 / 9; }
+    }
+
+    /* Closing & Footer */
+    .closing-frame {
+      text-align: center;
+      padding: 44px 28px;
+    }
+
+    .closing-frame h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .closing-frame p {
+      color: var(--mist);
+      font-size: 0.96rem;
+      max-width: 460px;
+      margin: 0 auto 22px;
+    }
+
+    .btn-back-hub {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      background: var(--crimson);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-back-hub:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .footer-bar {
+      padding: 10px 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-bar a {
+      color: var(--mist);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .footer-bar a:hover { color: var(--ivory); border-bottom-color: var(--crimson); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(4, 2, 4, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      backdrop-filter: blur(8px);
+      overscroll-behavior: contain;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-inner { max-width: 1120px; width: 100%; }
+
+    .lightbox-inner img {
+      width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--mist);
+    }
+
+    .lightbox-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-soft);
+      color: var(--ivory);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Global Motion Toggle */
+    .motion-toggle {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 60;
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(13, 9, 11, 0.92);
+      border: 1px solid var(--border-soft);
+      color: var(--mist);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid, .revamp-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .hero-grid { min-height: auto; }
+      .stage-frame { padding: 26px 18px; border-radius: 20px; }
+    }
+
+    @media (max-width: 540px) {
+      .navbar { height: auto; min-height: 54px; padding: 10px 14px; }
+      .status-tag { display: none; }
+      .brand-word { font-size: 0.82rem; letter-spacing: 0.08em; }
+      .page-wrap { padding: 14px 12px 82px; gap: 14px; }
+      .stage-frame { padding: 22px 16px; border-radius: 18px; }
+      .hero-sub { letter-spacing: 0.22em; font-size: 0.84rem; }
+      .hero-actions { width: 100%; }
+      .btn-back-hub, .btn-ghost { width: 100%; justify-content: center; }
+      .panel { padding: 20px 18px; }
+      .closing-frame { padding: 34px 18px; }
+      .footer-bar { flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 18px; }
+      .motion-toggle { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 0.66rem; padding: 6px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-left">
+        <a class="hub-back" href="../">← Hub</a>
+        <a class="brand-word" href="#top">BRIDE OF KARSAZ</a>
+      </div>
+      <div class="nav-right">
+        <span class="status-tag">Demo in Progress</span>
+        <a class="nav-itch" href="https://lonely-ryder.itch.io/the-bride-of-karsaz" target="_blank" rel="noopener">itch.io ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap" id="top">
+    <!-- SECTION 1: RAIN-SOAKED HERO -->
+    <section class="stage-frame frame-rain hero-grid">
+      <div class="hero-copy">
+        <h1 class="hero-title">BRIDE</h1>
+        <div class="hero-sub">Of Karsaz</div>
+        <p class="hero-lead">
+          A wrecked car on a wet road. Taillights bleeding into the rain. Don't stop on Karsaz Road after midnight.
+        </p>
+
+        <div class="demo-notice" role="note">
+          <span><strong>In Revamp:</strong> Full overhaul toward a new desktop demo is underway. The current itch.io page hosts the original Game Jam build.</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn-back-hub" href="https://lonely-ryder.itch.io/the-bride-of-karsaz" target="_blank" rel="noopener">
+            View Jam Build on itch.io ↗
+          </a>
+          <a class="btn-ghost" href="#revamp">
+            About the Revamp ↓
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="meta-item">
+            <strong>Windows PC</strong>
+            <span>Desktop</span>
+          </div>
+          <div class="meta-item">
+            <strong>Personal</strong>
+            <span>Lord of Zipties</span>
+          </div>
+          <div class="meta-item">
+            <strong>Demo Soon</strong>
+            <span>Full Revamp</span>
+          </div>
+        </div>
+      </div>
+
+      <figure class="art-stage" id="art-stage" role="button" tabindex="0" data-lightbox-src="assets/banner.jpg" data-lightbox-cap="BRIDE OF KARSAZ // KEY ART" aria-label="Expand Bride of Karsaz key art">
+        <img src="assets/banner.jpg" alt="Bride of Karsaz key art showing a crashed hatchback in pouring rain with red taillights and a pale hand in crimson fabric" fetchpriority="high" />
+        <span class="expand-pill">EXPAND</span>
+      </figure>
+    </section>
+
+    <!-- SECTION 2: KARSAZ ASYLUM WIP ENVIRONMENT -->
+    <section class="stage-frame" id="asylum" aria-label="Karsaz Asylum environment previews">
+      <div class="asylum-head">
+        <h2>Inside Karsaz Asylum</h2>
+        <span class="asylum-note">Work-in-progress lighting · Click any shot to expand</span>
+      </div>
+
+      <div class="asylum-grid">
+        <figure class="asylum-shot" role="button" tabindex="0" data-lightbox-src="assets/asylum-bride.jpg" data-lightbox-cap="KARSAZ ASYLUM // SHE IS HERE" aria-label="Expand Bride in Karsaz Asylum corridor screenshot">
+          <img src="assets/asylum-bride.jpg" alt="Crimson-veiled Bride standing beneath a lone overhead light facing an open doorway in Karsaz Asylum" loading="lazy" />
+          <figcaption class="asylum-caption">
+            <span>She Is Here</span>
+            <span>WIP</span>
+          </figcaption>
+        </figure>
+
+        <figure class="asylum-shot" role="button" tabindex="0" data-lightbox-src="assets/asylum-atrium.jpg" data-lightbox-cap="KARSAZ ASYLUM // THE ATRIUM" aria-label="Expand Karsaz Asylum atrium screenshot">
+          <img src="assets/asylum-atrium.jpg" alt="Dark asylum atrium with a silhouetted chandelier, upper balconies, and volumetric light shafts" loading="lazy" />
+          <figcaption class="asylum-caption">
+            <span>The Atrium</span>
+            <span>WIP</span>
+          </figcaption>
+        </figure>
+
+        <figure class="asylum-shot" role="button" tabindex="0" data-lightbox-src="assets/asylum-hall.jpg" data-lightbox-cap="KARSAZ ASYLUM // MESS HALL" aria-label="Expand Karsaz Asylum mess hall screenshot">
+          <img src="assets/asylum-hall.jpg" alt="Pitch-black asylum mess hall lit by isolated fluorescent cones over empty tables and chairs" loading="lazy" />
+          <figcaption class="asylum-caption">
+            <span>Mess Hall</span>
+            <span>WIP</span>
+          </figcaption>
+        </figure>
+
+        <figure class="asylum-shot" role="button" tabindex="0" data-lightbox-src="assets/asylum-corridor.jpg" data-lightbox-cap="KARSAZ ASYLUM // MAIN CORRIDOR" aria-label="Expand Karsaz Asylum main corridor screenshot">
+          <img src="assets/asylum-corridor.jpg" alt="Cracked, stained checkered tile corridor leading toward double doors under a lone light beam" loading="lazy" />
+          <figcaption class="asylum-caption">
+            <span>Main Corridor</span>
+            <span>WIP</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 2: REVAMP & ATMOSPHERE TEASER -->
+    <section class="stage-frame" id="revamp">
+      <div class="revamp-grid">
+        <div class="panel">
+          <div>
+            <h2>From Jam to Full Revamp</h2>
+            <p>
+              Like <em>Entity: Uncontained</em>, <strong>Bride of Karsaz</strong> started life as a Game Jam entry and is now being rebuilt from the ground up with upgraded atmosphere, lighting, and scares for a standalone desktop demo.
+            </p>
+            <p class="credits-line">
+              Created by <strong>Lonely_RydeR</strong>, <strong>Jzsweg</strong> &amp; <strong>LastHeroHazun</strong>
+            </p>
+          </div>
+          <div class="curb-stripe" aria-hidden="true"></div>
+        </div>
+
+        <div class="panel">
+          <ul class="beats-list">
+            <li>
+              <div class="beat-title">Midnight Rain</div>
+              <div class="beat-line">Visibility drops to the reach of your headlights.</div>
+            </li>
+            <li>
+              <div class="beat-title">The Wreckage</div>
+              <div class="beat-line">Doors left open. Engine dead. Nobody inside.</div>
+            </li>
+            <li>
+              <div class="beat-title">Keep Moving</div>
+              <div class="beat-line">Some urban legends are better left in the rearview mirror.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CLOSING -->
+    <section class="stage-frame frame-rain closing-frame">
+      <h2>Playable demo in the making.</h2>
+      <p>Follow the revamp on itch.io or check out the original Game Jam version while the new demo is being built.</p>
+      <a class="btn-back-hub" href="https://lonely-ryder.itch.io/the-bride-of-karsaz" target="_blank" rel="noopener">Follow on itch.io ↗</a>
+    </section>
+
+    <footer class="footer-bar">
+      <span><strong>Lord of Zipties</strong> · Personal Desktop Project</span>
+      <div class="footer-links">
+        <a href="../">← All Games</a>
+        <a href="https://lonely-ryder.itch.io/the-bride-of-karsaz" target="_blank" rel="noopener">itch.io</a>
+        <a href="#top">Back to top ↑</a>
+        <a href="/app-ads.txt">app-ads.txt</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size preview">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="assets/banner.jpg" alt="Bride of Karsaz preview" />
+      <div class="lightbox-bar">
+        <span id="lightbox-cap">BRIDE OF KARSAZ // KEY ART</span>
+        <button class="lightbox-close" type="button" id="lightbox-close">CLOSE [ESC]</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="motion-toggle" type="button" id="motion-toggle" aria-pressed="true">MOTION ON</button>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      // Lightbox (supports key art + all Karsaz Asylum shots)
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-cap');
+      const closeBtn = document.getElementById('lightbox-close');
+      let lastTrigger = null;
+
+      function openLightbox(trigger) {
+        lastTrigger = trigger;
+        const src = trigger.getAttribute('data-lightbox-src');
+        const cap = trigger.getAttribute('data-lightbox-cap') || '';
+        const imgEl = trigger.querySelector('img');
+        if (lbImg && src) {
+          lbImg.src = src;
+          lbImg.alt = imgEl ? imgEl.alt : cap;
+        }
+        if (lbCap) lbCap.textContent = cap;
+        lightbox.classList.add('open');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        if (lastTrigger) lastTrigger.focus();
+      }
+
+      document.querySelectorAll('[data-lightbox-src]').forEach((el) => {
+        el.addEventListener('click', () => openLightbox(el));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(el); }
+        });
+      });
+
+      closeBtn.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+      });
+
+      // Subtle Slanted Night Rain Canvas + Motion Toggle
+      const canvas = document.getElementById('rain-canvas');
+      const ctx = canvas.getContext('2d');
+      const motionBtn = document.getElementById('motion-toggle');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let motionEnabled = !prefersReduced;
+      let w = 0, h = 0, rafId = null;
+      const drops = [];
+
+      function buildRain() {
+        drops.length = 0;
+        const count = Math.min(90, Math.max(36, Math.floor(w / 18)));
+        for (let i = 0; i < count; i++) {
+          drops.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            len: 16 + Math.random() * 24,
+            speed: 9 + Math.random() * 8,
+            alpha: 0.1 + Math.random() * 0.22
+          });
+        }
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w;
+        canvas.height = h;
+        buildRain();
+      }
+
+      function tick() {
+        if (!motionEnabled) return;
+        if (!document.hidden) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.lineWidth = 1;
+          for (let i = 0; i < drops.length; i++) {
+            const d = drops[i];
+            d.y += d.speed;
+            d.x -= d.speed * 0.16;
+            if (d.y > h + d.len) {
+              d.y = -d.len;
+              d.x = Math.random() * (w + 160);
+            }
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - d.len * 0.16, d.y + d.len);
+            ctx.strokeStyle = 'rgba(225, 220, 228, ' + d.alpha.toFixed(2) + ')';
+            ctx.stroke();
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function syncMotion() {
+        motionBtn.textContent = motionEnabled ? 'MOTION ON' : 'MOTION OFF';
+        motionBtn.setAttribute('aria-pressed', String(motionEnabled));
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        ctx.clearRect(0, 0, w, h);
+        if (motionEnabled) {
+          canvas.style.display = 'block';
+          tick();
+        } else {
+          canvas.style.display = 'none';
+        }
+      }
+
+      motionBtn.addEventListener('click', () => {
+        motionEnabled = !motionEnabled;
+        syncMotion();
+      });
+
+      window.addEventListener('resize', resize);
+      resize();
+      syncMotion();
+
+      if (motionEnabled && window.gsap) {
+        gsap.from('.hero-copy > *', { y: 18, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' });
+        gsap.from('#art-stage', { y: 22, opacity: 0, duration: 0.85, ease: 'power3.out' });
+      }
+    });
+  </script>
+</body>
+</html>

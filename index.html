@@ -28,7 +28,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { color-scheme: dark; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
 
     ::selection {
       background: var(--accent);
@@ -506,17 +506,296 @@
       color: var(--text);
     }
 
+    /* About Section Below the Full-Bleed Carousel */
+    .about-band {
+      width: 100%;
+      background: #08080a;
+      border-top: 1px solid var(--line);
+      padding: 84px 28px 72px;
+      scroll-margin-top: 58px;
+    }
+
+    .about-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 48px;
+      align-items: end;
+    }
+
+    .about-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .about-headline {
+      font-size: clamp(1.65rem, 3.4vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      text-wrap: balance;
+    }
+
+    /* Dramatic Alias Rotator */
+    .alias-slot {
+      display: inline-grid;
+      vertical-align: baseline;
+      position: relative;
+      padding: 0 4px 2px;
+      border-bottom: 2px solid var(--accent);
+      overflow: hidden;
+      min-width: 11ch;
+    }
+
+    .alias-word {
+      grid-area: 1 / 1;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #f5c26b;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(115%) skewX(-10deg);
+      filter: blur(6px);
+      transition:
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.45s ease,
+        filter 0.45s ease;
+    }
+
+    .alias-word.is-active {
+      opacity: 1;
+      transform: translateY(0) skewX(0deg);
+      filter: blur(0);
+    }
+
+    .alias-word.is-exit {
+      opacity: 0;
+      transform: translateY(-115%) skewX(10deg);
+      filter: blur(6px);
+    }
+
+    .alias-slash {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(225, 29, 72, 0.45) 50%, transparent 100%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+
+    .alias-slash.flash {
+      animation: slashSweep 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slashSweep {
+      0% { transform: translateX(-120%); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+
+    .about-note {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 56ch;
+      line-height: 1.65;
+    }
+
+    .inline-link {
+      color: var(--white);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 1px;
+      font-weight: 600;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .inline-link:hover {
+      color: #f5c26b;
+      border-bottom-color: #f5c26b;
+    }
+
+    .about-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-left: 32px;
+      border-left: 1px solid var(--line);
+    }
+
+    .about-links-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .about-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .about-link:last-child { border-bottom: none; }
+
+    .about-link:hover {
+      color: var(--white);
+      border-bottom-color: var(--accent);
+    }
+
+    .about-link span {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .site-footer {
+      background: #000;
+      border-top: 1px solid var(--line);
+      padding: 20px 28px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .site-footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .site-footer a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      color: var(--white);
+      text-decoration: underline;
+    }
+
     @media (max-width: 820px) {
-      .topbar { padding: 10px 16px; }
-      .topbar-inner { flex-wrap: wrap; gap: 10px; }
-      .brand-group { width: 100%; justify-content: space-between; gap: 12px; }
-      .nav-filters { width: 100%; justify-content: space-between; overflow-x: auto; padding-bottom: 2px; }
-      .nav-right { display: none; }
-      .slide-content { padding: 36px 24px 72px; justify-content: flex-end; }
-      .slide-scrim {
-        background: linear-gradient(180deg, rgba(6, 6, 8, 0.25) 0%, rgba(6, 6, 8, 0.72) 45%, rgba(6, 6, 8, 0.96) 100%);
+      .about-band { padding: 56px 20px 52px; }
+      .about-inner { grid-template-columns: 1fr; gap: 32px; }
+      .about-links { padding-left: 0; border-left: none; padding-top: 24px; border-top: 1px solid var(--line); }
+      .site-footer { padding: 18px 16px; }
+    }
+
+    @media (max-width: 820px) {
+      .topbar {
+        padding: 10px 16px;
+        min-height: auto;
       }
-      .hero-arrow { display: none; }
+      .topbar-inner {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .brand-group {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .nav-filters {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 12px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .nav-filters::-webkit-scrollbar { display: none; }
+      .filter-group { gap: 10px; }
+      .nav-filter-btn { padding: 7px 2px; font-size: 0.72rem; }
+      .nav-right { display: none; }
+
+      /* Mobile portrait showcase: keep 16:9 splash art completely uncropped! */
+      .hero-stage {
+        min-height: calc(100dvh - 96px);
+        justify-content: flex-start;
+      }
+      .slide {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      }
+      .slide-bg {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        transform: none !important;
+        flex-shrink: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .slide-scrim {
+        display: none;
+      }
+      .slide-content {
+        height: auto;
+        flex: 1;
+        padding: 24px 20px 28px;
+        justify-content: flex-start;
+        opacity: 1 !important;
+        transform: none !important;
+        background: linear-gradient(180deg, #0b0b0f 0%, #060608 100%);
+      }
+      .slide-meta {
+        font-size: 0.7rem;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .slide-tagline {
+        font-size: 0.96rem;
+        margin-bottom: 20px;
+      }
+      .slide-actions {
+        width: 100%;
+        gap: 10px;
+      }
+      .btn-solid, .btn-outline {
+        flex: 1 1 140px;
+        padding: 12px 18px;
+        font-size: 0.84rem;
+      }
+      .hero-arrow {
+        top: calc(28vw);
+        width: 34px;
+        height: 44px;
+        background: rgba(8, 8, 12, 0.72);
+      }
+      .hero-arrow.prev { left: 8px; }
+      .hero-arrow.next { right: 8px; }
+      .hero-dots {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+      .stage-vignette,
+      #symbiote-canvas {
+        opacity: 0.45;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .slide-content { padding: 20px 16px 24px; }
+      .btn-solid, .btn-outline { flex: 1 1 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -545,6 +824,7 @@
       </div>
 
       <div class="nav-right">
+        <a href="#about">About</a>
         <a href="/app-ads.txt">app-ads.txt</a>
       </div>
     </div>
@@ -613,6 +893,26 @@
           </div>
         </div>
       </article>
+
+      <!-- Slide 3: Bride of Karsaz -->
+      <article class="slide" data-index="3" data-platform="desktop" data-type="personal">
+        <img class="slide-bg" src="bride-of-karsaz/assets/banner.jpg" alt="Bride of Karsaz crashed hatchback in pouring night rain with crimson taillights" />
+        <div class="slide-scrim"></div>
+        <div class="slide-content">
+          <div class="slide-meta">
+            <span class="meta-personal">Personal Project</span>
+            <span>·</span>
+            <span>Desktop · Windows PC · Demo in Progress</span>
+          </div>
+          <p class="slide-tagline">
+            A wrecked car, pouring rain, and a legend on Karsaz Road. Full post-Game Jam revamp underway.
+          </p>
+          <div class="slide-actions">
+            <a class="btn-solid" href="bride-of-karsaz/">Learn More</a>
+            <a class="btn-outline" href="https://lonely-ryder.itch.io/the-bride-of-karsaz" target="_blank" rel="noopener">itch.io (Jam Build)</a>
+          </div>
+        </div>
+      </article>
     </div>
 
     <div class="stage-vignette" aria-hidden="true"></div>
@@ -634,6 +934,7 @@
       <button class="hero-dot" type="button" data-go="0" aria-label="Entity: Uncontained" aria-current="true"></button>
       <button class="hero-dot" type="button" data-go="1" aria-label="Neko Sprint" aria-current="false"></button>
       <button class="hero-dot" type="button" data-go="2" aria-label="Graviton Escape" aria-current="false"></button>
+      <button class="hero-dot" type="button" data-go="3" aria-label="Bride of Karsaz" aria-current="false"></button>
       <button class="hero-pause" type="button" id="hero-pause" aria-pressed="false" aria-label="Pause auto-advance">Pause</button>
     </div>
 
@@ -641,6 +942,49 @@
       <div class="hero-progress-bar" id="hero-progress-bar"></div>
     </div>
   </main>
+
+  <!-- About Section -->
+  <section class="about-band" id="about" aria-label="About Mohammad Memon">
+    <div class="about-inner">
+      <div class="about-copy">
+        <h2 class="about-headline">
+          Hi! I'm Mohammad Memon, an indie developer working in Unity. I also go by
+          <span class="alias-slot" id="alias-slot" aria-live="polite">
+            <span class="alias-word is-active">Lord of Zipties</span>
+            <span class="alias-word">LoneLy_RydeR</span>
+            <span class="alias-word">Knight_RydeR</span>
+            <span class="alias-slash" id="alias-slash" aria-hidden="true"></span>
+          </span>.
+        </h2>
+        <p class="about-note">
+          Hope you like the games I've made — you can check out more on <a class="inline-link" href="https://lonely-ryder.itch.io/" target="_blank" rel="noopener">itch.io</a>. Get in touch <a class="inline-link" href="https://www.upwork.com/freelancers/~01d0515db85d335c5e" target="_blank" rel="noopener">here on Upwork</a> if you want help getting yours made!
+        </p>
+      </div>
+
+      <nav class="about-links" aria-label="Developer profiles">
+        <div class="about-links-title">Find Me</div>
+        <a class="about-link" href="https://www.upwork.com/freelancers/~01d0515db85d335c5e" target="_blank" rel="noopener">
+          Upwork <span>Hire me ↗</span>
+        </a>
+        <a class="about-link" href="https://lonely-ryder.itch.io/" target="_blank" rel="noopener">
+          itch.io <span>LoneLy_RydeR ↗</span>
+        </a>
+        <a class="about-link" href="https://play.google.com/store/apps/details?id=com.JustRyder.NekoSprint" target="_blank" rel="noopener">
+          Google Play <span>Lord of Zipties ↗</span>
+        </a>
+        <a class="about-link" href="https://github.com/Knight-RydeR" target="_blank" rel="noopener">
+          GitHub <span>Knight-RydeR ↗</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>MOHAMMAD MEMON · LORD OF ZIPTIES</span>
+      <a href="/app-ads.txt">app-ads.txt</a>
+    </div>
+  </footer>
 
   <script>
     (function () {
@@ -656,7 +1000,7 @@
 
       let activePlatform = 'all';
       let activeType = 'all';
-      let visibleIndices = [0, 1, 2];
+      let visibleIndices = [0, 1, 2, 3];
       let currentPos = 0;
       let timer = null;
       let userPaused = prefersReduced;
@@ -777,6 +1121,25 @@
       if (stage) {
         stage.addEventListener('mouseenter', stopAuto);
         stage.addEventListener('mouseleave', startAuto);
+
+        // Touch swipe left/right on mobile phones
+        let touchStartX = 0;
+        let touchStartY = 0;
+        stage.addEventListener('touchstart', (e) => {
+          if (!e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        stage.addEventListener('touchend', (e) => {
+          if (!e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            showPos(dx < 0 ? currentPos + 1 : currentPos - 1);
+            startAuto();
+          }
+        }, { passive: true });
       }
 
       document.addEventListener('keydown', (e) => {
@@ -785,6 +1148,34 @@
       });
 
       applyFilters();
+    })();
+
+    // Dramatic Alias Rotator (Lord of Zipties / LoneLy_RydeR / Knight_RydeR)
+    (function () {
+      const words = Array.from(document.querySelectorAll('#alias-slot .alias-word'));
+      const slash = document.getElementById('alias-slash');
+      if (words.length < 2) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      let idx = 0;
+      setInterval(() => {
+        if (document.hidden) return;
+        const prev = words[idx];
+        idx = (idx + 1) % words.length;
+        const next = words[idx];
+
+        prev.classList.remove('is-active');
+        prev.classList.add('is-exit');
+        setTimeout(() => prev.classList.remove('is-exit'), 560);
+
+        next.classList.add('is-active');
+
+        if (slash) {
+          slash.classList.remove('flash');
+          void slash.offsetWidth;
+          slash.classList.add('flash');
+        }
+      }, 2800);
     })();
 
     // Slow Travelling Dark Smoke Along the Viewport Borders
